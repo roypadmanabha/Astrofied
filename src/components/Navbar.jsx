@@ -4,7 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 import { Sun, Moon, Home, Heart, UserCheck, Star, Sparkles, BookOpen, Compass, Info, Briefcase, Landmark, Stethoscope, Scale, Baby, Mail, MessageSquare, ShieldCheck, FileText, X, ChevronsRight, ChevronRight, Calendar, Users, Tag, Hash, Gem, Newspaper, Phone, CheckCircle2 } from 'lucide-react';
 import { getNewsfiedPosts, subscribeToNewsfied, getInitialPostsSync } from '../lib/newsfiedStorage';
 
-import logo from '../assets/logo.png';
+import logo from '../assets/logo.webp';
 
 export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -290,6 +290,9 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
                                     <img
                                         src={logo}
                                         alt="Astrofied Logo"
+                                        fetchPriority="high"
+                                        loading="eager"
+                                        decoding="async"
                                         className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0"
                                         style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply' }}
                                     />

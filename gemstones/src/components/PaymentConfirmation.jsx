@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, Clock, Download, Loader2 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { jsPDF } from 'jspdf';
-import logo from '../assets/logo.png';
+import logo from '../assets/logo.webp';
 
 const SCRIPT_URL = import.meta.env.VITE_GOOGLE_SCRIPT_URL ||
   'https://script.google.com/macros/s/AKfycbxBjY30B8xAp3V2a_gKD_x7t2MS2YMOuaoqHjCIKhXrekBbuUThM_d3KY4RqOckCR2_uw/exec';

@@ -1,7 +1,7 @@
 import React from 'react';
 import { ClipboardList, ChevronsLeft } from 'lucide-react';
-import logo from '../assets/logo.png';
-import gemstoneIcon from '../assets/gemstone-icon.png';
+import logo from '../assets/logo.webp';
+import gemstoneIcon from '../assets/gemstone-icon.webp';
 
 export default function Navbar() {
   const handleHomeClick = () => {

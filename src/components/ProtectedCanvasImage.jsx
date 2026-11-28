@@ -65,7 +65,7 @@ const ProtectedCanvasImage = forwardRef(function ProtectedCanvasImage(
       ref={internalRef}
       role="img"
       aria-label={alt}
-      className={`select-none pointer-events-none transition-opacity duration-300 ${
+      className={`select-none pointer-events-none transition-opacity duration-150 ${
         isReady ? 'opacity-100' : 'opacity-0'
       } ${className}`}
       style={{

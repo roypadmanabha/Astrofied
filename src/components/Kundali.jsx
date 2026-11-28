@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import axios from 'axios';
 import { Sparkles, MapPin, Calendar, Clock, User, Loader2, X, Download, ShieldCheck, RotateCcw } from 'lucide-react';
 import emailjs from '@emailjs/browser';
-import logo from '../assets/logo.png';
+import logo from '../assets/logo.webp';
 import { useTheme } from '../context/ThemeContext';
 
 import html2canvas from 'html2canvas';

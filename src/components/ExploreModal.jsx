@@ -2,8 +2,8 @@ import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
-import logo from '../assets/logo.png';
-import ganesha from '../assets/ganesha.png';
+import logo from '../assets/logo.webp';
+import ganesha from '../assets/ganesha.webp';
 
 const formatAstrofied = (text) => {
     if (!text) return text;

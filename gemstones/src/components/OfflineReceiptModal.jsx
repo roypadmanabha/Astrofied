@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, Download, X, Mail, Check, AlertTriangle } from 'lucide-react';
 import { jsPDF } from 'jspdf';
 import emailjs from '@emailjs/browser';
-import logo from '../assets/logo.png';
+import logo from '../assets/logo.webp';
 
 const TERMS_TEXT =
   '1. Payment Agreement: You solely agree to bear the full cost and make the complete payment for the gemstone. ' +

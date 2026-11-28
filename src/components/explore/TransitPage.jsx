@@ -16,20 +16,20 @@ import {
 } from '../../data/transitData';
 
 // 9 Planet Visual Assets from 'planets img'
-import sunImg from '../../assets/planets/sun.png';
-import moonImg from '../../assets/planets/moon.png';
-import marsImg from '../../assets/planets/mars.png';
-import mercuryImg from '../../assets/planets/mercury.png';
-import jupiterImg from '../../assets/planets/jupiter.png';
-import venusImg from '../../assets/planets/venus.png';
-import saturnImg from '../../assets/planets/saturn.png';
-import rahuImg from '../../assets/planets/rahu.png';
-import ketuImg from '../../assets/planets/ketu.png';
+import sunImg from '../../assets/planets/sun.webp';
+import moonImg from '../../assets/planets/moon.webp';
+import marsImg from '../../assets/planets/mars.webp';
+import mercuryImg from '../../assets/planets/mercury.webp';
+import jupiterImg from '../../assets/planets/jupiter.webp';
+import venusImg from '../../assets/planets/venus.webp';
+import saturnImg from '../../assets/planets/saturn.webp';
+import rahuImg from '../../assets/planets/rahu.webp';
+import ketuImg from '../../assets/planets/ketu.webp';
 
 // Non-planet categories
-import eclipseImg from '../../assets/solar-system.png';
-import nakshatraImg from '../../assets/planets/nakshatra.png';
-import festivalsImg from '../../assets/planets/festivals.png';
+import eclipseImg from '../../assets/solar-system.webp';
+import nakshatraImg from '../../assets/planets/nakshatra.webp';
+import festivalsImg from '../../assets/planets/festivals.webp';
 
 const categoryImages = {
   sun: sunImg,

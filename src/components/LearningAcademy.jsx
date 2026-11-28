@@ -17,9 +17,9 @@ import {
 } from '../data/academyCourses';
 
 // Assets
-import logo from '../assets/logo.png';
-import prasantaImg from '../assets/Astrologer Prasanta Chakraborty.png';
-import zodiacWheel from '../assets/zodiac-wheel.png';
+import logo from '../assets/logo.webp';
+import prasantaImg from '../assets/Astrologer Prasanta Chakraborty.webp';
+import zodiacWheel from '../assets/zodiac-wheel.webp';
 
 const WHATSAPP_NUMBER = '919612736566';
 

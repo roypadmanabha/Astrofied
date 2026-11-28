@@ -11,14 +11,14 @@ export const politicalPredictions = [
     category: "State Elections",
     verified: true,
     prediction: {
-      image: "/political/WB_Political_Result.png",
+      image: "/political/WB_Political_Result.webp",
       postLink: "https://instagram.com/myastrofied",
       postLinkText: "https://instagram.com/myastrofied...",
       description: "On 1st May 2026, we had posted on our Instagram official account that BJP will be winning in West Bengal State Assembly Elections.",
       label: "OUR PREDICTION"
     },
     result: {
-      image: "/political/wb_result_proof.png",
+      image: "/political/wb_result_proof.webp",
       newsLink: "https://indiatoday.com/news",
       newsLinkText: "indiatoday.com/news...",
       description: "On 4th May 2026, it was proved correct when the results came and it was the same what we predicted before. Our first political milestone is this. Will share in future more.",
@@ -34,14 +34,14 @@ export const politicalPredictions = [
     category: "National Elections",
     verified: true,
     prediction: {
-      image: "/political/nda_pred.png",
+      image: "/political/nda_pred.webp",
       postLink: "https://instagram.com/myastrofied",
       postLinkText: "https://instagram.com/myastrofied...",
       description: "On 14th April 2024, our Vedic Horary assessment posted prior to counting forecast that the NDA coalition would cross majority numbers and form the central government in early June 2024.",
       label: "OUR PREDICTION"
     },
     result: {
-      image: "/political/nda_res.png",
+      image: "/political/nda_res.webp",
       newsLink: "https://eci.gov.in",
       newsLinkText: "eci.gov.in/election-results...",
       description: "On 4th June 2024, official counting concluded with NDA crossing 292 seats, followed by the 3rd consecutive swearing-in on 9th June 2024 exactly as timed.",
@@ -57,14 +57,14 @@ export const politicalPredictions = [
     category: "State Elections",
     verified: true,
     prediction: {
-      image: "/political/haryana_pred.png",
+      image: "/political/haryana_pred.webp",
       postLink: "https://instagram.com/myastrofied",
       postLinkText: "https://instagram.com/myastrofied...",
       description: "On 1st October 2024, defying all mainstream exit polls predicting a clean sweep for the opposition, our transit reading posted a decisive retention for the ruling party.",
       label: "OUR PREDICTION"
     },
     result: {
-      image: "/political/haryana_res.png",
+      image: "/political/haryana_res.webp",
       newsLink: "https://indiatoday.com/elections/haryana",
       newsLinkText: "indiatoday.com/elections/haryana...",
       description: "On 8th October 2024, official results confirmed BJP winning 48 seats with a clear legislative majority, proving our planetary dasha assessment 100% accurate.",
@@ -80,14 +80,14 @@ export const politicalPredictions = [
     category: "State Elections",
     verified: true,
     prediction: {
-      image: "/political/maharashtra_pred.png",
+      image: "/political/maharashtra_pred.webp",
       postLink: "https://instagram.com/myastrofied",
       postLinkText: "https://instagram.com/myastrofied...",
       description: "On 8th November 2024, we posted that Mars in Cancer forming trine with Jupiter would deliver an unprecedented landslide consolidation for Mahayuti.",
       label: "OUR PREDICTION"
     },
     result: {
-      image: "/political/maharashtra_res.png",
+      image: "/political/maharashtra_res.webp",
       newsLink: "https://ndtv.com/elections/maharashtra",
       newsLinkText: "ndtv.com/elections/maharashtra...",
       description: "On 23rd November 2024, Mahayuti secured over 230 seats, smashing all past records and establishing historic mandate.",
@@ -103,14 +103,14 @@ export const politicalPredictions = [
     category: "State Elections",
     verified: true,
     prediction: {
-      image: "/political/triple_state_pred.png",
+      image: "/political/triple_state_pred.webp",
       postLink: "https://instagram.com/myastrofied",
       postLinkText: "https://instagram.com/myastrofied...",
       description: "On 18th November 2023, we posted predictions that the ruling central party would retain MP and reclaim both Rajasthan and Chhattisgarh from the opposition.",
       label: "OUR PREDICTION"
     },
     result: {
-      image: "/political/triple_state_res.png",
+      image: "/political/triple_state_res.webp",
       newsLink: "https://thehindu.com/elections",
       newsLinkText: "thehindu.com/elections/assembly-2023...",
       description: "On 3rd December 2023, results delivered a clean sweep across all three Hindi heartland states simultaneously.",
@@ -126,14 +126,14 @@ export const politicalPredictions = [
     category: "State Elections",
     verified: true,
     prediction: {
-      image: "/political/tripura_pred.png",
+      image: "/political/tripura_pred.webp",
       postLink: "https://instagram.com/myastrofied",
       postLinkText: "https://instagram.com/myastrofied...",
       description: "On 9th February 2023, we posted an exclusive Tripura election forecast projecting that the alliance would cross 32 seats to form a stable administration.",
       label: "OUR PREDICTION"
     },
     result: {
-      image: "/political/tripura_res.png",
+      image: "/political/tripura_res.webp",
       newsLink: "https://tripuratimes.com/election",
       newsLinkText: "tripuratimes.com/election-2023...",
       description: "On 2nd March 2023, BJP-IPFT alliance secured 33 seats, with Dr. Manik Saha taking oath as Chief Minister.",

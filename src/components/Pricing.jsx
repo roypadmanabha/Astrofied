@@ -2,8 +2,8 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
 import { getWhatsAppLink } from '../lib/constants';
-import pricingHoroscope from '../assets/pricing-horoscope.png';
-import pricingKundali from '../assets/pricing-kundali.jpg';
+import pricingHoroscope from '../assets/pricing-horoscope.webp';
+import pricingKundali from '../assets/pricing-kundali.webp';
 import ProtectedCanvasImage from './ProtectedCanvasImage';
 
 const Pricing = () => {

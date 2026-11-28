@@ -57,7 +57,10 @@ export function getNewsfiedImageUrl(imagePath) {
     return trimmed;
   }
   // Strip any leading ./ or /
-  const clean = trimmed.replace(/^(\.\/|\/)+/, '');
+  let clean = trimmed.replace(/^(\.\/|\/)+/, '');
+  if (clean.startsWith('news/') && /\.(png|jpe?g)$/i.test(clean)) {
+    clean = clean.replace(/\.(png|jpe?g)$/i, '.webp');
+  }
   return `/${clean}`;
 }
 

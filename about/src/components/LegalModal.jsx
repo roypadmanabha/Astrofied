@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
-import logo from '../assets/logo.png';
+import logo from '../assets/logo.webp';
 
 const LegalModal = ({ isOpen, onClose, title, content }) => {
     const { isDarkMode } = useTheme();

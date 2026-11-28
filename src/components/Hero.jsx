@@ -1,9 +1,8 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
-import astrologer from '../assets/hero-astrologer.png';
-import zodiacBg from '../assets/zodiac-wheel.png';
+import astrologer from '../assets/hero-astrologer.webp';
+import zodiacBg from '../assets/zodiac-wheel.webp';
 import { useState, useEffect } from 'react';
-import ProtectedCanvasImage from './ProtectedCanvasImage';
 
 export default function Hero({ onOpenConsultation, isDetailsModalOpen, setIsDetailsModalOpen, onOpenExplore }) {
     const { isDarkMode } = useTheme();
@@ -91,6 +90,9 @@ export default function Hero({ onOpenConsultation, isDetailsModalOpen, setIsDeta
                                 <motion.img
                                     src={zodiacBg}
                                     alt=""
+                                    fetchPriority="high"
+                                    loading="eager"
+                                    decoding="async"
                                     className="w-full h-full aspect-square object-contain opacity-50 pointer-events-none select-none blur-[1.5px] rounded-full"
                                     animate={isMobile ? { rotate: 0 } : { rotate: 360 }}
                                     transition={isMobile ? { duration: 0 } : { duration: 60, repeat: Infinity, ease: "linear" }}
@@ -100,14 +102,21 @@ export default function Hero({ onOpenConsultation, isDetailsModalOpen, setIsDeta
 
                             {/* Main Astrologer Image (Transparent) */}
                             <motion.div
-                                initial={{ opacity: 0, scale: 0.9 }}
+                                initial={{ opacity: 0, scale: 0.98 }}
                                 animate={{ opacity: 1, scale: 1 }}
-                                transition={{ duration: 1 }}
-                                className="relative z-10 w-full"
+                                transition={{ duration: 0.3, ease: "easeOut" }}
+                                className="relative z-10 w-full select-none"
+                                onContextMenu={(e) => e.preventDefault()}
                             >
-                                <ProtectedCanvasImage
+                                <img
                                     src={astrologer}
-                                    alt="Astrologer"
+                                    alt="Astrologer Prasanta Chakraborty"
+                                    fetchPriority="high"
+                                    loading="eager"
+                                    decoding="sync"
+                                    draggable={false}
+                                    onContextMenu={(e) => e.preventDefault()}
+                                    onDragStart={(e) => e.preventDefault()}
                                     className="w-full h-auto object-contain select-none pointer-events-none transition-transform duration-700 hover:scale-[1.02]"
                                     style={{
                                         filter: isDarkMode

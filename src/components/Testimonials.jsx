@@ -3,10 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
 import { Quote, Star, ChevronLeft, ChevronRight } from 'lucide-react';
 
-const testimonialImages = import.meta.glob('../assets/testimonials/*', { eager: true, import: 'default' });
+const testimonialImages = import.meta.glob('../assets/testimonials/*.webp', { eager: true, import: 'default' });
 
 const getImg = (filename) => {
-    return testimonialImages[`../assets/testimonials/${filename}`] || `/testimonials/${filename}`;
+    const base = filename.replace(/\.(png|jpe?g|webp)$/i, '');
+    return testimonialImages[`../assets/testimonials/${base}.webp`] || `/testimonials/${filename}`;
 };
 
 const testimonials = [
@@ -112,6 +113,7 @@ export default function Testimonials() {
                         className="w-12 h-12 md:w-16 md:h-16 rounded-full object-cover select-none pointer-events-none"
                         draggable={false}
                         loading="lazy"
+                        decoding="async"
                     />
                 </div>
                 <div className="flex flex-col">

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Clock, Sparkles, X, Settings, Radio, Share2, Check } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { getNewsfiedPosts, subscribeToNewsfied, getInitialPostsSync, getNewsfiedImageUrl } from '../lib/newsfiedStorage';
-import defaultNewsImg from '../assets/newsfied-default.png';
+import defaultNewsImg from '../assets/newsfied-default.webp';
 import RichContent, { stripRichFormatting } from '../lib/renderRichContent';
 
 export default function Newsfied({ onOpenAdmin }) {
@@ -353,6 +353,7 @@ export default function Newsfied({ onOpenAdmin }) {
                         }}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         loading="lazy"
+                        decoding="async"
                       />
 
                       {/* Badge / Tag */}

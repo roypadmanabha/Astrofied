@@ -12,9 +12,9 @@ import Footer from './components/Footer';
 import { getWhatsAppLink } from './lib/constants';
 
 // Import assets
-import logo from './assets/logo.png';
-import prasantaImg from './assets/Astrologer Prasanta Chakraborty.png';
-import padmanabhaImg from './assets/virat.png';
+import logo from './assets/logo.webp';
+import prasantaImg from './assets/Astrologer Prasanta Chakraborty.webp';
+import padmanabhaImg from './assets/virat.webp';
 
 function MainContent() {
   const [scrolled, setScrolled] = useState(false);

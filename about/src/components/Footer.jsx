@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
 import { Phone, Mail, MapPin } from 'lucide-react';
 import { CONTACT_PHONE } from '../lib/constants';
-import logo from '../assets/logo.png';
+import logo from '../assets/logo.webp';
 
 export default function Footer({ onOpenLegal, forceLightMode = false, isJournalsPage = false }) {
     const theme = useTheme();

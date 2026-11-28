@@ -3,29 +3,29 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { House, LogOut, Search, X, AlertCircle, Play, Pause, ChevronsLeft } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { createClient } from '@supabase/supabase-js';
-import journalsCollage from '../assets/journal-hero-new.jpg';
-import journalBg from '../assets/journal-bg.jpg';
-import logo from '../assets/logo.png';
+import journalsCollage from '../assets/journal-hero-new.webp';
+import journalBg from '../assets/journal-bg.webp';
+import logo from '../assets/logo.webp';
 import Footer from './Footer';
 import journalsPromoVideo from '../assets/astrofied_journals_promo.mp4';
 
-import houseSeriesImg from '../assets/journals/house-series.jpg';
-import venusHousesImg from '../assets/journals/venus-houses.jpg';
-import planetSeriesImg from '../assets/journals/planet-series.jpg';
-import signSeriesImg from '../assets/journals/sign-series.jpg';
-import malMaasImg from '../assets/journals/mal-maas.jpg';
-import jupiterCancerImg from '../assets/journals/jupiter-cancer.jpg';
-import jupiterHousesImg from '../assets/journals/jupiter-houses.jpg';
-import saturnImg from '../assets/journals/saturn-revati.jpg';
-import saturnHousesImg from '../assets/journals/saturn-houses.jpg';
-import mahadashaImg from '../assets/journals/mahadasha.jpg';
-import rahuImg from '../assets/journals/rahu.jpg';
-import ketuImg from '../assets/journals/ketu.jpg';
-import defaultCoverImg from '../assets/journals/default-cover.jpg';
-import mercuryHousesImg from '../assets/journals/mercury_in_houses_cover.png';
-import marsHouseImg from '../assets/journals/mars_in_houses.png';
-import sunHouseImg from '../assets/journals/sun_in_houses.png';
-import moonHouseImg from '../assets/journals/moon_in_houses.png';
+import houseSeriesImg from '../assets/journals/house-series.webp';
+import venusHousesImg from '../assets/journals/venus-houses.webp';
+import planetSeriesImg from '../assets/journals/planet-series.webp';
+import signSeriesImg from '../assets/journals/sign-series.webp';
+import malMaasImg from '../assets/journals/mal-maas.webp';
+import jupiterCancerImg from '../assets/journals/jupiter-cancer.webp';
+import jupiterHousesImg from '../assets/journals/jupiter-houses.webp';
+import saturnImg from '../assets/journals/saturn-revati.webp';
+import saturnHousesImg from '../assets/journals/saturn-houses.webp';
+import mahadashaImg from '../assets/journals/mahadasha.webp';
+import rahuImg from '../assets/journals/rahu.webp';
+import ketuImg from '../assets/journals/ketu.webp';
+import defaultCoverImg from '../assets/journals/default-cover.webp';
+import mercuryHousesImg from '../assets/journals/mercury_in_houses_cover.webp';
+import marsHouseImg from '../assets/journals/mars_in_houses.webp';
+import sunHouseImg from '../assets/journals/sun_in_houses.webp';
+import moonHouseImg from '../assets/journals/moon_in_houses.webp';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://tbavyzcyjkkxnhctkiwo.supabase.co';
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRiYXZ5emN5amtreG5oY3RraXdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwNjg5ODgsImV4cCI6MjA5MzY0NDk4OH0.a0cMgX9qDRzOKujWkVpzau0b-frV6tPCZeyvAYJ9hbc';
@@ -190,7 +190,7 @@ const JournalsPromo = () => {
           src={journalsPromoVideo}
           className="w-full h-auto block pointer-events-none rounded-[20px]"
           playsInline
-          preload="metadata"
+          preload="none"
           onEnded={handleEnded}
         />
 

@@ -31,8 +31,8 @@ import {
   getCurrentISTFormatted,
   getNewsfiedImageUrl
 } from '../lib/newsfiedStorage';
-import defaultNewsImg from '../assets/newsfied-default.png';
-import logo from '../assets/logo.png';
+import defaultNewsImg from '../assets/newsfied-default.webp';
+import logo from '../assets/logo.webp';
 import NewsfiedEditorToolbar from './NewsfiedEditorToolbar';
 import RichContent, { stripRichFormatting } from '../lib/renderRichContent';
 import RashifalAdminSection from './RashifalAdminSection';
