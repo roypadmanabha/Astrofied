@@ -607,7 +607,10 @@ const AstrofiedJournals = () => {
 
         <div className="container mx-auto max-w-[1200px] flex justify-center relative z-10">
           <motion.div
-            className={`relative overflow-hidden flex flex-col lg:flex-row w-full gap-5 sm:gap-8 lg:gap-12 items-center lg:items-stretch p-4 sm:p-8 lg:p-12 rounded-2xl sm:rounded-[30px] bg-transparent ${isDarkMode ? 'border border-white/20' : 'border-none'} shadow-none`}
+            className={`relative overflow-hidden flex flex-col lg:flex-row w-full gap-5 sm:gap-8 lg:gap-12 items-center lg:items-stretch p-4 sm:p-8 lg:p-12 rounded-2xl sm:rounded-[30px] ${isDarkMode ? 'bg-transparent border border-white/20 shadow-none' : 'bg-[#f5f5dd] border-none shadow-none'}`}
+            style={{
+              backgroundColor: isDarkMode ? 'transparent' : '#f5f5dd'
+            }}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}

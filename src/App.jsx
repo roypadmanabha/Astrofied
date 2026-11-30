@@ -32,7 +32,6 @@ import PoliticalAnalysisPage from './components/explore/PoliticalAnalysisPage';
 import WeeklyRashifalPage from './components/explore/WeeklyRashifalPage';
 import WhatsGoingToHappenPage from './components/explore/WhatsGoingToHappenPage';
 import TransitPage from './components/explore/TransitPage';
-import ScrollToTopButton from './components/explore/ScrollToTopButton';
 
 const checkIsAdminPath = () => {
   if (typeof window === 'undefined') return false;
@@ -484,7 +483,6 @@ If you have any questions regarding this Privacy Policy or how your data is hand
           content={legalModal.content}
         />
         <WhatsAppButton />
-        <ScrollToTopButton />
         <ContentProtection />
       </div>
     );
