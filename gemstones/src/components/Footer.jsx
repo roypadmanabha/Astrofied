@@ -1,9 +1,12 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Phone, Mail, MapPin } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 import logo from '../assets/logo.webp';
+import ProtectedCanvasImage from './ProtectedCanvasImage';
 
 export default function Footer({ onOpenLegal }) {
+  const { isDarkMode } = useTheme();
   const socialLinks = [
     {
       icon: (
@@ -43,7 +46,14 @@ export default function Footer({ onOpenLegal }) {
   ];
 
   return (
-    <footer id="footer" className="py-8 md:py-12 bg-[#f5f5dd] border-t font-mulish border-[#D10000]/10">
+    <footer
+      id="footer"
+      className={`py-8 md:py-12 border-t font-mulish transition-colors duration-500 ${
+        isDarkMode
+          ? 'bg-black border-[#f0fe4f]/20 text-white'
+          : 'bg-[#f5f5dd] border-[#D10000]/10'
+      }`}
+    >
       <div className="container mx-auto px-4 md:px-12">
         
         <div className="flex flex-col sm:grid sm:grid-cols-2 xl:flex xl:flex-row xl:justify-between gap-8 xl:gap-4 mb-8 md:mb-10">
@@ -51,16 +61,17 @@ export default function Footer({ onOpenLegal }) {
           {/* Logo Column */}
           <div className="flex flex-col gap-2 md:gap-6 w-full xl:w-auto">
             <div className="flex items-center gap-0">
-              <img
+              <ProtectedCanvasImage
                 src={logo}
                 alt="Astrofied Logo"
                 className="w-24 h-24 lg:w-32 lg:h-32 object-contain select-none pointer-events-none"
-                draggable={false}
-                style={{ mixBlendMode: 'multiply', marginRight: '-6px' }}
+                style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply', marginRight: '-6px' }}
                 loading="lazy"
               />
               <h4 
-                className="text-xl md:text-xl lg:text-3xl bg-clip-text text-transparent bg-gradient-to-r from-black to-[#FF0000]"
+                className={`text-xl md:text-xl lg:text-3xl bg-clip-text text-transparent bg-gradient-to-r ${
+                  isDarkMode ? 'from-red-600 to-[#f0fe4f]' : 'from-black to-[#FF0000]'
+                }`}
                 style={{ color: 'transparent', backgroundClip: 'text', WebkitBackgroundClip: 'text', fontFamily: '"Nunito", sans-serif', fontWeight: 700 }}
               >
                 Astrofied
@@ -71,12 +82,12 @@ export default function Footer({ onOpenLegal }) {
           {/* Divider 1 */}
           <div
             className="hidden xl:block h-24 w-[1px] self-center transition-colors duration-300"
-            style={{ backgroundColor: 'rgba(0, 0, 0, 0.1)' }}
+            style={{ backgroundColor: isDarkMode ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.1)' }}
           />
 
           {/* Legal Links Column */}
           <div className="flex flex-col gap-2 md:gap-6 w-full xl:w-auto">
-            <h4 className="text-lg md:text-xl lg:text-2xl font-bold font-mulish" style={{ color: '#D10000' }}>
+            <h4 className="text-lg md:text-xl lg:text-2xl font-bold font-mulish" style={{ color: isDarkMode ? '#f0fe4f' : '#D10000' }}>
               Legal
             </h4>
             <div className="flex flex-col gap-4">
@@ -86,8 +97,9 @@ export default function Footer({ onOpenLegal }) {
                   e.preventDefault();
                   onOpenLegal('terms');
                 }}
-                className="text-left text-xs md:text-sm lg:text-lg hover:text-[#D10000] transition-colors cursor-pointer whitespace-nowrap"
-                style={{ color: '#0A0A0A' }}
+                className={`text-left text-xs md:text-sm lg:text-lg transition-colors cursor-pointer whitespace-nowrap ${
+                  isDarkMode ? 'text-white hover:text-[#f0fe4f]' : 'text-[#0A0A0A] hover:text-[#D10000]'
+                }`}
               >
                 Terms and Conditions
               </a>
@@ -97,8 +109,9 @@ export default function Footer({ onOpenLegal }) {
                   e.preventDefault();
                   onOpenLegal('privacy');
                 }}
-                className="text-left text-xs md:text-sm lg:text-lg hover:text-[#D10000] transition-colors cursor-pointer whitespace-nowrap"
-                style={{ color: '#0A0A0A' }}
+                className={`text-left text-xs md:text-sm lg:text-lg transition-colors cursor-pointer whitespace-nowrap ${
+                  isDarkMode ? 'text-white hover:text-[#f0fe4f]' : 'text-[#0A0A0A] hover:text-[#D10000]'
+                }`}
               >
                 Privacy Policy
               </a>
@@ -108,29 +121,31 @@ export default function Footer({ onOpenLegal }) {
           {/* Divider 2 */}
           <div
             className="hidden xl:block h-24 w-[1px] self-center transition-colors duration-300"
-            style={{ backgroundColor: 'rgba(0, 0, 0, 0.1)' }}
+            style={{ backgroundColor: isDarkMode ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.1)' }}
           />
 
           {/* Contact Details Column */}
           <div className="flex flex-col gap-2 md:gap-6 w-full xl:w-auto">
-            <h4 className="text-lg md:text-xl lg:text-2xl font-bold font-mulish" style={{ color: '#D10000' }}>
+            <h4 className="text-lg md:text-xl lg:text-2xl font-bold font-mulish" style={{ color: isDarkMode ? '#f0fe4f' : '#D10000' }}>
               Contact Details
             </h4>
             <div className="flex flex-col gap-4">
               <button
                 onClick={() => window.location.href = 'tel:+919612736566'}
-                className="flex items-center gap-3 hover:text-[#D10000] transition-colors bg-transparent border-none p-0 cursor-pointer text-left whitespace-nowrap"
-                style={{ color: '#0A0A0A' }}
+                className={`flex items-center gap-3 transition-colors bg-transparent border-none p-0 cursor-pointer text-left whitespace-nowrap ${
+                  isDarkMode ? 'text-white hover:text-[#f0fe4f]' : 'text-[#0A0A0A] hover:text-[#D10000]'
+                }`}
               >
-                <Phone className="w-4 h-4 md:w-5 md:h-5 text-[#D10000] shrink-0" />
+                <Phone className={`w-4 h-4 md:w-5 md:h-5 shrink-0 ${isDarkMode ? 'text-[#f0fe4f]' : 'text-[#D10000]'}`} />
                 <span className="text-xs md:text-sm lg:text-lg">+91 96127 36566</span>
               </button>
               <button
                 onClick={() => window.location.href = 'mailto:contact.astrofied@gmail.com'}
-                className="flex items-center gap-3 hover:text-[#D10000] transition-colors bg-transparent border-none p-0 cursor-pointer text-left whitespace-nowrap"
-                style={{ color: '#0A0A0A' }}
+                className={`flex items-center gap-3 transition-colors bg-transparent border-none p-0 cursor-pointer text-left whitespace-nowrap ${
+                  isDarkMode ? 'text-white hover:text-[#f0fe4f]' : 'text-[#0A0A0A] hover:text-[#D10000]'
+                }`}
               >
-                <Mail className="w-4 h-4 md:w-5 md:h-5 text-[#D10000] shrink-0" />
+                <Mail className={`w-4 h-4 md:w-5 md:h-5 shrink-0 ${isDarkMode ? 'text-[#f0fe4f]' : 'text-[#D10000]'}`} />
                 <span className="text-xs md:text-sm lg:text-lg">contact.astrofied@gmail.com</span>
               </button>
             </div>
@@ -139,20 +154,21 @@ export default function Footer({ onOpenLegal }) {
           {/* Divider 3 */}
           <div
             className="hidden xl:block h-24 w-[1px] self-center transition-colors duration-300"
-            style={{ backgroundColor: 'rgba(0, 0, 0, 0.1)' }}
+            style={{ backgroundColor: isDarkMode ? 'rgba(255, 255, 255, 0.15)' : 'rgba(0, 0, 0, 0.1)' }}
           />
 
           {/* Address Column */}
           <div className="flex flex-col gap-2 md:gap-6 w-full xl:w-auto">
-            <h4 className="text-lg md:text-xl lg:text-2xl font-bold font-mulish" style={{ color: '#D10000' }}>
+            <h4 className="text-lg md:text-xl lg:text-2xl font-bold font-mulish" style={{ color: isDarkMode ? '#f0fe4f' : '#D10000' }}>
               Address
             </h4>
             <button
               onClick={() => window.open('https://maps.google.com/?q=GFHW%2BX6W+Udaipur,+Tripura', '_blank')}
-              className="flex items-start gap-3 hover:text-[#D10000] transition-colors bg-transparent border-none p-0 cursor-pointer text-left"
-              style={{ color: '#0A0A0A' }}
+              className={`flex items-start gap-3 transition-colors bg-transparent border-none p-0 cursor-pointer text-left ${
+                isDarkMode ? 'text-white hover:text-[#f0fe4f]' : 'text-[#0A0A0A] hover:text-[#D10000]'
+              }`}
             >
-              <MapPin className="w-4 h-4 md:w-5 md:h-5 mt-1 text-[#D10000] shrink-0" />
+              <MapPin className={`w-4 h-4 md:w-5 md:h-5 mt-1 shrink-0 ${isDarkMode ? 'text-[#f0fe4f]' : 'text-[#D10000]'}`} />
               <address className="not-italic text-xs md:text-sm lg:text-lg leading-tight text-left">
                 Dakbanglow Road, near Rajarshi Hall,<br />
                 Udaipur, Gomati, Tripura - 799120
@@ -180,7 +196,9 @@ export default function Footer({ onOpenLegal }) {
         </div>
 
         {/* Copyright Row */}
-        <div className="border-t border-[#D10000]/20 pt-4 md:pt-8 text-center text-[10px] md:text-sm text-gray-500 font-mulish">
+        <div className={`border-t pt-4 md:pt-8 text-center text-[10px] md:text-sm font-mulish ${
+          isDarkMode ? 'border-[#f0fe4f]/20 text-gray-400' : 'border-[#D10000]/20 text-gray-500'
+        }`}>
           © {new Date().getFullYear()} Astrofied. All rights reserved | Made by Vignette
         </div>
 

@@ -15,6 +15,7 @@ import { getWhatsAppLink } from './lib/constants';
 import logo from './assets/logo.webp';
 import prasantaImg from './assets/Astrologer Prasanta Chakraborty.webp';
 import padmanabhaImg from './assets/virat.webp';
+import ProtectedCanvasImage from './components/ProtectedCanvasImage';
 
 function MainContent() {
   const [scrolled, setScrolled] = useState(false);
@@ -112,7 +113,7 @@ function MainContent() {
       return;
     }
     const targetHref = link.href === '/gemstones'
-      ? (homeUrl ? 'http://localhost:5004' : '/gemstones/')
+      ? (homeUrl ? 'http://localhost:5175' : '/gemstones/')
       : getHomeLink(link.href);
 
     window.location.href = targetHref;
@@ -154,16 +155,23 @@ function MainContent() {
     const handleKeyDown = (e) => {
       const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
       const cmdOrCtrl = isMac ? e.metaKey : e.ctrlKey;
+      const code = e.code || '';
+      const key = (e.key || '').toLowerCase();
 
-      if (
-        (e.key === 'p' && cmdOrCtrl) ||
-        (e.key === 'c' && cmdOrCtrl) ||
-        (e.key === 'x' && cmdOrCtrl) ||
-        (e.key === 'u' && cmdOrCtrl) ||
-        (e.key === 's' && cmdOrCtrl) ||
-        e.key === 'F12' ||
-        (e.shiftKey && cmdOrCtrl && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c'))
-      ) {
+      const isBlockedBasic =
+        cmdOrCtrl &&
+        (['KeyP', 'KeyC', 'KeyX', 'KeyU', 'KeyS'].includes(code) || ['p', 'c', 'x', 'u', 's'].includes(key));
+      const isShiftDevShortcut =
+        cmdOrCtrl &&
+        e.shiftKey &&
+        (['KeyI', 'KeyJ', 'KeyC', 'KeyK'].includes(code) || ['i', 'j', 'c', 'k'].includes(key));
+      const isMacOptionDevShortcut =
+        isMac &&
+        e.metaKey &&
+        e.altKey &&
+        ['KeyI', 'KeyJ', 'KeyC', 'KeyK', 'KeyU'].includes(code);
+
+      if (e.key === 'F12' || isBlockedBasic || isShiftDevShortcut || isMacOptionDevShortcut) {
         e.preventDefault();
         triggerToast();
       }
@@ -340,7 +348,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
             className="flex items-center gap-1.5 sm:gap-2 cursor-pointer"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
-            <img
+            <ProtectedCanvasImage
               src={logo}
               alt="Astrofied"
               className="w-8 h-8 sm:w-10 sm:h-10 object-contain"
@@ -487,7 +495,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                 >
-                  <img
+                  <ProtectedCanvasImage
                     src={logo}
                     alt="Astrofied Logo"
                     className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0"
@@ -677,7 +685,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
                 {/* Main image container (proportionate on mobile, spacious on desktop) */}
                 <div className={`w-40 h-40 xs:w-44 xs:h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 lg:w-80 lg:h-80 rounded-full p-1.5 sm:p-2 border-2 overflow-hidden flex items-center justify-center transition-all duration-500 transform group-hover:scale-[1.03] shadow-lg ${isDarkMode ? 'bg-black/40 border-gold/40' : 'bg-white border-[#A30000]/20'
                   }`}>
-                  <img
+                  <ProtectedCanvasImage
                     src={prasantaImg}
                     alt="Shri Prasanta Chakraborty"
                     className="w-full h-full object-cover rounded-full"
@@ -788,7 +796,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
                 {/* Main image container (proportionate on mobile, spacious on desktop) */}
                 <div className={`w-40 h-40 xs:w-44 xs:h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 lg:w-80 lg:h-80 rounded-full p-1.5 sm:p-2 border-2 overflow-hidden flex items-center justify-center transition-all duration-500 transform group-hover:scale-[1.03] shadow-lg ${isDarkMode ? 'bg-black/40 border-gold/40' : 'bg-white border-[#A30000]/20'
                   }`}>
-                  <img
+                  <ProtectedCanvasImage
                     src={padmanabhaImg}
                     alt="Padmanabha Roy"
                     className="w-full h-full object-cover rounded-full"

@@ -20,6 +20,7 @@ import {
 import logo from '../assets/logo.webp';
 import prasantaImg from '../assets/Astrologer Prasanta Chakraborty.webp';
 import zodiacWheel from '../assets/zodiac-wheel.webp';
+import ProtectedCanvasImage from './ProtectedCanvasImage';
 
 const WHATSAPP_NUMBER = '919612736566';
 
@@ -142,7 +143,7 @@ export default function LearningAcademy({ onBackToHome }) {
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
                   >
-                    <img
+                    <ProtectedCanvasImage
                       src={logo}
                       alt="Astrofied Logo"
                       className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0"
@@ -350,7 +351,7 @@ export default function LearningAcademy({ onBackToHome }) {
                 className="flex items-center gap-1.5 sm:gap-2 cursor-pointer shrink-0"
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               >
-                <img
+                <ProtectedCanvasImage
                   src={logo}
                   alt="Astrofied Logo"
                   className="w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 xl:w-12 xl:h-12 object-contain"
@@ -489,7 +490,7 @@ export default function LearningAcademy({ onBackToHome }) {
 
         {/* Floating Rotating Zodiac Wheel Backdrop */}
         <div className="absolute right-[-120px] top-1/2 -translate-y-1/2 w-[300px] sm:w-[550px] lg:w-[650px] opacity-[0.03] dark:opacity-[0.05] pointer-events-none -z-10 select-none animate-spin [animation-duration:90s]">
-          <img src={zodiacWheel} alt="" className="w-full h-full object-contain" />
+          <ProtectedCanvasImage src={zodiacWheel} alt="" className="w-full h-full object-contain" />
         </div>
 
         <div className="container mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
@@ -623,7 +624,7 @@ export default function LearningAcademy({ onBackToHome }) {
                 {/* Mentor Photo & Credentials */}
                 <div className="flex items-center gap-3 sm:gap-4 mb-2.5 sm:mb-4">
                   <div className="w-14 h-14 sm:w-22 sm:h-22 rounded-xl sm:rounded-2xl overflow-hidden border-2 border-[#FF0000]/40 shrink-0 shadow-md">
-                    <img
+                    <ProtectedCanvasImage
                       src={prasantaImg}
                       alt="Shri Prasanta Chakraborty"
                       className="w-full h-full object-cover"
@@ -1021,7 +1022,7 @@ export default function LearningAcademy({ onBackToHome }) {
                       isDarkMode ? 'bg-black border-gold/40' : 'bg-white border-[#FF0000]/30'
                     }`}
                   >
-                    <img
+                    <ProtectedCanvasImage
                       src={prasantaImg}
                       alt="Shri Prasanta Chakraborty"
                       className="w-full h-full object-cover rounded-full"
@@ -1155,7 +1156,7 @@ export default function LearningAcademy({ onBackToHome }) {
             >
               <div className="border border-dashed border-[#C9A227]/40 p-4 sm:p-8 rounded-xl sm:rounded-2xl flex flex-col items-center text-center">
                 <div className="w-9 h-9 sm:w-12 sm:h-12 mb-2 sm:mb-3">
-                  <img
+                  <ProtectedCanvasImage
                     src={logo}
                     alt="Astrofied"
                     className="w-full h-full object-contain mx-auto"
@@ -1415,7 +1416,7 @@ export default function LearningAcademy({ onBackToHome }) {
       >
         <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-center gap-3">
-            <img
+            <ProtectedCanvasImage
               src={logo}
               alt="Astrofied"
               className="w-7 h-7 object-contain"

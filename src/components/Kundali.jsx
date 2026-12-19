@@ -4,6 +4,7 @@ import axios from 'axios';
 import { Sparkles, MapPin, Calendar, Clock, User, Loader2, X, Download, ShieldCheck, RotateCcw } from 'lucide-react';
 import emailjs from '@emailjs/browser';
 import logo from '../assets/logo.webp';
+import ProtectedCanvasImage from './ProtectedCanvasImage';
 import { useTheme } from '../context/ThemeContext';
 
 import html2canvas from 'html2canvas';
@@ -410,7 +411,7 @@ const Kundali = () => {
                                 : 'border-[#A30000]/30 bg-[#F5F5DC]'
                                 }`}
                         >
-                            <img
+                            <ProtectedCanvasImage
                                 src={logo}
                                 alt="Astrofied"
                                 className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 w-9 h-9 sm:w-16 sm:h-16 lg:w-20 lg:h-20 object-contain select-none pointer-events-none opacity-80"
@@ -737,7 +738,7 @@ const Kundali = () => {
                             `}
                         >
                             <div className="flex justify-center mb-6">
-                                <img
+                                <ProtectedCanvasImage
                                     src={logo}
                                     alt="Astrofied"
                                     className="w-16 h-16 object-contain"

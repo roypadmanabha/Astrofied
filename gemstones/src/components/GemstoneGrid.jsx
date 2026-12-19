@@ -1,10 +1,19 @@
 import React from 'react';
 import { gemstones } from '../lib/constants';
+import { useTheme } from '../context/ThemeContext';
 import GemstoneCard from './GemstoneCard';
 
 export default function GemstoneGrid() {
+  const { isDarkMode } = useTheme();
+
   return (
-    <section id="gemstone-collection" className="bg-[whitesmoke] py-16 md:py-24" style={{ backgroundColor: 'whitesmoke' }}>
+    <section
+      id="gemstone-collection"
+      className={`py-16 md:py-24 transition-colors duration-500 ${
+        isDarkMode ? 'bg-transparent border-t border-[#f0fe4f]/15' : 'bg-[whitesmoke]'
+      }`}
+      style={!isDarkMode ? { backgroundColor: 'whitesmoke' } : undefined}
+    >
       <div className="container mx-auto px-2.5 sm:px-4 md:px-12">
         
         {/* Section Header */}

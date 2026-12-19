@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
 import astrologer from '../assets/hero-astrologer.webp';
 import zodiacBg from '../assets/zodiac-wheel.webp';
+import ProtectedCanvasImage from './ProtectedCanvasImage';
 import { useState, useEffect } from 'react';
 
 export default function Hero({ onOpenConsultation, isDetailsModalOpen, setIsDetailsModalOpen, onOpenExplore }) {
@@ -87,17 +88,21 @@ export default function Hero({ onOpenConsultation, isDetailsModalOpen, setIsDeta
                         <div className="relative w-full max-w-[500px] flex flex-col items-center">
                             {/* Perfectly Circular Rotating Horoscope Wheel Behind Astrologer */}
                             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[115%] sm:w-[120%] md:w-[130%] max-w-[620px] aspect-square flex items-center justify-center pointer-events-none select-none z-0">
-                                <motion.img
-                                    src={zodiacBg}
-                                    alt=""
-                                    fetchPriority="high"
-                                    loading="eager"
-                                    decoding="async"
-                                    className="w-full h-full aspect-square object-contain opacity-50 pointer-events-none select-none blur-[1.5px] rounded-full"
+                                <motion.div
+                                    className="w-full h-full aspect-square pointer-events-none select-none rounded-full overflow-hidden"
                                     animate={isMobile ? { rotate: 0 } : { rotate: 360 }}
                                     transition={isMobile ? { duration: 0 } : { duration: 60, repeat: Infinity, ease: "linear" }}
                                     style={{ transformOrigin: "center center" }}
-                                />
+                                >
+                                    <ProtectedCanvasImage
+                                        src={zodiacBg}
+                                        alt=""
+                                        fetchPriority="high"
+                                        loading="eager"
+                                        decoding="async"
+                                        className="w-full h-full aspect-square object-contain opacity-50 pointer-events-none select-none blur-[1.5px] rounded-full"
+                                    />
+                                </motion.div>
                             </div>
 
                             {/* Main Astrologer Image (Transparent) */}
@@ -108,15 +113,12 @@ export default function Hero({ onOpenConsultation, isDetailsModalOpen, setIsDeta
                                 className="relative z-10 w-full select-none"
                                 onContextMenu={(e) => e.preventDefault()}
                             >
-                                <img
+                                <ProtectedCanvasImage
                                     src={astrologer}
                                     alt="Astrologer Prasanta Chakraborty"
                                     fetchPriority="high"
                                     loading="eager"
                                     decoding="sync"
-                                    draggable={false}
-                                    onContextMenu={(e) => e.preventDefault()}
-                                    onDragStart={(e) => e.preventDefault()}
                                     className="w-full h-auto object-contain select-none pointer-events-none transition-transform duration-700 hover:scale-[1.02]"
                                     style={{
                                         filter: isDarkMode

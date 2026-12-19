@@ -3,6 +3,7 @@ import { useTheme } from '../context/ThemeContext';
 import { Phone, Mail, MapPin } from 'lucide-react';
 import { CONTACT_PHONE } from '../lib/constants';
 import logo from '../assets/logo.webp';
+import ProtectedCanvasImage from './ProtectedCanvasImage';
 
 export default function Footer({ onOpenLegal, forceLightMode = false, isJournalsPage = false }) {
     const theme = useTheme();
@@ -56,11 +57,10 @@ export default function Footer({ onOpenLegal, forceLightMode = false, isJournals
                 <div className={`${isJournalsPage ? 'flex flex-nowrap justify-between items-center md:items-start gap-1 md:gap-4' : 'grid grid-cols-1 sm:grid-cols-2 xl:flex xl:flex-row xl:justify-between gap-8 xl:gap-4'} mb-8 md:mb-10`}>
                     <div className={`flex flex-col gap-2 md:gap-6 ${isJournalsPage ? 'w-auto max-w-[20%]' : 'w-full xl:w-auto'}`}>
                         <div className={`flex ${isJournalsPage ? 'flex-col md:flex-row' : ''} items-center gap-0`}>
-                            <img
+                            <ProtectedCanvasImage
                                 src={logo}
                                 alt="Astrofied Logo"
                                 className={`${isJournalsPage ? 'w-6 h-6 sm:w-8 sm:h-8 md:w-24 md:h-24 lg:w-32 lg:h-32' : 'w-24 h-24 lg:w-32 lg:h-32'} object-contain select-none pointer-events-none`}
-                                draggable={false}
                                 style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply', marginRight: isJournalsPage ? '0' : '-6px' }}
                                 loading="lazy"
                             />

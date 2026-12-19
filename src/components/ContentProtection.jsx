@@ -58,22 +58,27 @@ export default function ContentProtection() {
       if (isInputOrAdmin(e.target)) return;
       const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
       const cmdOrCtrl = isMac ? e.metaKey : e.ctrlKey;
+      const code = e.code || '';
+      const key = (e.key || '').toLowerCase();
 
-      // Detect Ctrl+P / Cmd+P (Print)
-      // Detect Ctrl+C / Cmd+C (Copy)
-      // Detect Ctrl+X / Cmd+X (Cut)
-      // Detect Ctrl+U / Cmd+U (View Source)
-      // Detect Ctrl+S / Cmd+S (Save)
-      // Detect F12 / Inspect / Developer Tools shortcuts
-      if (
-        (e.key === 'p' && cmdOrCtrl) ||
-        (e.key === 'c' && cmdOrCtrl) ||
-        (e.key === 'x' && cmdOrCtrl) ||
-        (e.key === 'u' && cmdOrCtrl) ||
-        (e.key === 's' && cmdOrCtrl) ||
-        e.key === 'F12' ||
-        (e.shiftKey && cmdOrCtrl && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c'))
-      ) {
+      // Detect Ctrl/Cmd + P/C/X/U/S, F12, and DevTools shortcuts across Windows/Linux/macOS
+      const isBlockedBasic =
+        cmdOrCtrl &&
+        (
+          ['KeyP', 'KeyC', 'KeyX', 'KeyU', 'KeyS'].includes(code) ||
+          ['p', 'c', 'x', 'u', 's'].includes(key)
+        );
+      const isShiftDevShortcut =
+        cmdOrCtrl &&
+        e.shiftKey &&
+        (['KeyI', 'KeyJ', 'KeyC', 'KeyK'].includes(code) || ['i', 'j', 'c', 'k'].includes(key));
+      const isMacOptionDevShortcut =
+        isMac &&
+        e.metaKey &&
+        e.altKey &&
+        ['KeyI', 'KeyJ', 'KeyC', 'KeyK', 'KeyU'].includes(code);
+
+      if (e.key === 'F12' || isBlockedBasic || isShiftDevShortcut || isMacOptionDevShortcut) {
         e.preventDefault();
         triggerToast();
       }

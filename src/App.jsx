@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState, useRef, lazy, Suspense } from 'react';
 import Lenis from 'lenis';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
@@ -10,28 +10,29 @@ import PromoVideo from './components/PromoVideo';
 import AstrofiedJournals from './components/AstrofiedJournals';
 import GemstoneRemediesTeaser from './components/GemstoneRemediesTeaser';
 import FAQs from './components/FAQs';
-import SolarSystem from './components/SolarSystem';
 import Testimonials from './components/Testimonials';
 import GooglePresence from './components/GooglePresence';
 import Hero from './components/Hero';
-import Kundali from './components/Kundali';
+import AcademySection from './components/AcademySection';
 import Numerology from './components/Numerology';
 import Pricing from './components/Pricing';
-import LegalModal from './components/LegalModal';
-import ExploreModal from './components/ExploreModal';
 import StarfieldBg from './components/StarfieldBg';
 import Panchang from './components/Panchang';
 import WhatsAppButton from './components/WhatsAppButton';
 import ContentProtection from './components/ContentProtection';
 import Newsfied from './components/Newsfied';
-import NewsfiedAdmin from './components/NewsfiedAdmin';
+import ProtectedCanvasImage from './components/ProtectedCanvasImage';
 import { getWhatsAppLink } from './lib/constants';
 
-import ExploreAstrofied from './components/explore/ExploreAstrofied';
-import PoliticalAnalysisPage from './components/explore/PoliticalAnalysisPage';
-import WeeklyRashifalPage from './components/explore/WeeklyRashifalPage';
-import WhatsGoingToHappenPage from './components/explore/WhatsGoingToHappenPage';
-import TransitPage from './components/explore/TransitPage';
+const LegalModal = lazy(() => import('./components/LegalModal'));
+const ExploreModal = lazy(() => import('./components/ExploreModal'));
+const NewsfiedAdmin = lazy(() => import('./components/NewsfiedAdmin'));
+const ExploreAstrofied = lazy(() => import('./components/explore/ExploreAstrofied'));
+const PoliticalAnalysisPage = lazy(() => import('./components/explore/PoliticalAnalysisPage'));
+const WeeklyRashifalPage = lazy(() => import('./components/explore/WeeklyRashifalPage'));
+const WhatsGoingToHappenPage = lazy(() => import('./components/explore/WhatsGoingToHappenPage'));
+const TransitPage = lazy(() => import('./components/explore/TransitPage'));
+const AcademyPage = lazy(() => import('./components/AcademyPage'));
 
 const checkIsAdminPath = () => {
   if (typeof window === 'undefined') return false;
@@ -52,6 +53,12 @@ const checkIsAdminPath = () => {
     path.endsWith('/admin') ||
     path.endsWith('/admin/')
   );
+};
+
+const checkIsAcademyPath = () => {
+  if (typeof window === 'undefined') return false;
+  const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+  return path === '/academy' || path.endsWith('/academy');
 };
 
 const getExploreRoute = () => {
@@ -79,11 +86,13 @@ function MainContent() {
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [isAdminView, setIsAdminView] = useState(checkIsAdminPath);
+  const [isAcademyView, setIsAcademyView] = useState(checkIsAcademyPath);
   const [exploreRoute, setExploreRoute] = useState(getExploreRoute);
 
   useEffect(() => {
     const handleRouteChange = () => {
       setIsAdminView(checkIsAdminPath());
+      setIsAcademyView(checkIsAcademyPath());
       const route = getExploreRoute();
       if (route === 'rashifal' || route === 'forecasts') {
         alert("This section is currently in progress. We will announce once it's live on the website. Thank you for your patience and understanding.");
@@ -114,10 +123,10 @@ function MainContent() {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
     checkMobile();
     window.addEventListener('resize', checkMobile);
-    
+
     const handleOpenLegalEvent = (e) => openLegalModal(e.detail);
     window.addEventListener('openLegalModal', handleOpenLegalEvent);
-    
+
     return () => {
       window.removeEventListener('resize', checkMobile);
       window.removeEventListener('openLegalModal', handleOpenLegalEvent);
@@ -236,17 +245,22 @@ If you have any questions regarding this Privacy Policy or how your data is hand
 
     let lenis = null;
 
-    // Only use Lenis on Desktop (Non-touch/Large screens)
+    // Only use Lenis on Desktop (Non-touch/Large screens) and when reduced motion is not requested
     // Mobile browsers have native momentum scroll which is smoother than JS-based solutions
-    if (window.innerWidth >= 1024) {
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (window.innerWidth >= 1024 && !prefersReducedMotion) {
       lenis = new Lenis({
-        autoRaf: true, // Native 120hz synchronization
-        duration: 1.2, // Buttery smooth feel
+        autoRaf: true,
+        duration: 1.05,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         orientation: 'vertical',
         gestureOrientation: 'vertical',
         smoothWheel: true,
-        wheelMultiplier: 1.1, // Slightly snappier
+        wheelMultiplier: 1.05,
         smoothTouch: false,
         touchMultiplier: 2,
         infinite: false,
@@ -256,7 +270,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
     }
 
     const scrollToHash = () => {
-      if (window.location.hash && window.location.hash !== '#' && !getExploreRoute()) {
+      if (window.location.hash && window.location.hash !== '#' && !getExploreRoute() && !checkIsAcademyPath()) {
         const cleanHash = window.location.hash.replace(/\/+$/, '');
         try {
           const target = document.querySelector(cleanHash);
@@ -312,9 +326,9 @@ If you have any questions regarding this Privacy Policy or how your data is hand
     }
   }, [isDetailsModalOpen, legalModal.isOpen]);
 
-  // When switching from Explore route to official homepage with a section hash, scroll to target div
+  // When switching from Explore or Academy route to official homepage with a section hash, scroll to target div
   useEffect(() => {
-    if (!exploreRoute && typeof window !== 'undefined' && window.location.hash && window.location.hash !== '#') {
+    if (!exploreRoute && !isAcademyView && typeof window !== 'undefined' && window.location.hash && window.location.hash !== '#') {
       const cleanHash = window.location.hash.replace(/\/+$/, '');
       if (cleanHash === '#explore') return;
 
@@ -360,16 +374,64 @@ If you have any questions regarding this Privacy Policy or how your data is hand
 
       return () => clearInterval(pollInterval);
     }
-  }, [exploreRoute]);
+  }, [exploreRoute, isAcademyView]);
 
   if (isAdminView) {
     return (
-      <NewsfiedAdmin
-        onBackToSite={() => {
-          window.location.hash = 'newsfied';
-          setIsAdminView(false);
-        }}
-      />
+      <Suspense fallback={null}>
+        <NewsfiedAdmin
+          onBackToSite={() => {
+            window.location.hash = 'newsfied';
+            setIsAdminView(false);
+          }}
+        />
+      </Suspense>
+    );
+  }
+
+  if (isAcademyView) {
+    return (
+      <div
+        className={`min-h-screen flex flex-col transition-colors duration-500 overflow-x-hidden ${isDarkMode ? 'dark' : 'light'}`}
+        onContextMenu={(e) => e.preventDefault()}
+        onDragStart={(e) => e.preventDefault()}
+      >
+        <StarfieldBg />
+
+        <Navbar
+          onOpenLegal={openLegalModal}
+          onOpenConsultation={handleBookConsultation}
+          isExplore
+          isAcademy
+        />
+
+        {!isDarkMode && (
+          <style>{`
+            body.light {
+              background: #ffffff !important;
+              background-color: #ffffff !important;
+            }
+          `}</style>
+        )}
+
+        <main className={`relative z-10 flex-1 ${!isDarkMode ? 'bg-white' : ''}`}>
+          <Suspense fallback={<div className="min-h-screen" />}>
+            <AcademyPage />
+          </Suspense>
+        </main>
+
+        <Footer onOpenLegal={openLegalModal} />
+        <Suspense fallback={null}>
+          <LegalModal
+            isOpen={legalModal.isOpen}
+            onClose={() => setLegalModal({ ...legalModal, isOpen: false })}
+            title={legalModal.title}
+            content={legalModal.content}
+          />
+        </Suspense>
+        <WhatsAppButton />
+        <ContentProtection />
+      </div>
     );
   }
 
@@ -399,89 +461,93 @@ If you have any questions regarding this Privacy Policy or how your data is hand
         )}
 
         <main className={`relative z-10 ${exploreRoute && !isDarkMode ? 'bg-white' : ''}`}>
-          {exploreRoute === 'hub' && (
-            <ExploreAstrofied
-              onSelectSection={(id) => {
-                window.location.hash = `#explore/${id}`;
-                setExploreRoute(id);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              onBackToHome={() => {
-                window.location.hash = '#';
-                setExploreRoute(null);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-            />
-          )}
+          <Suspense fallback={<div className="min-h-screen" />}>
+            {exploreRoute === 'hub' && (
+              <ExploreAstrofied
+                onSelectSection={(id) => {
+                  window.location.hash = `#explore/${id}`;
+                  setExploreRoute(id);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onBackToHome={() => {
+                  window.location.hash = '#';
+                  setExploreRoute(null);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
 
-          {exploreRoute === 'political' && (
-            <PoliticalAnalysisPage
-              onBackToHome={() => {
-                window.location.hash = '#';
-                setExploreRoute(null);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              onBackToExplore={() => {
-                window.location.hash = '#explore';
-                setExploreRoute('hub');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-            />
-          )}
+            {exploreRoute === 'political' && (
+              <PoliticalAnalysisPage
+                onBackToHome={() => {
+                  window.location.hash = '#';
+                  setExploreRoute(null);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onBackToExplore={() => {
+                  window.location.hash = '#explore';
+                  setExploreRoute('hub');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
 
-          {exploreRoute === 'rashifal' && (
-            <WeeklyRashifalPage
-              onBackToHome={() => {
-                window.location.hash = '#';
-                setExploreRoute(null);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              onBackToExplore={() => {
-                window.location.hash = '#explore';
-                setExploreRoute('hub');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-            />
-          )}
+            {exploreRoute === 'rashifal' && (
+              <WeeklyRashifalPage
+                onBackToHome={() => {
+                  window.location.hash = '#';
+                  setExploreRoute(null);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onBackToExplore={() => {
+                  window.location.hash = '#explore';
+                  setExploreRoute('hub');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
 
-          {exploreRoute === 'forecasts' && (
-            <WhatsGoingToHappenPage
-              onBackToHome={() => {
-                window.location.hash = '#';
-                setExploreRoute(null);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              onBackToExplore={() => {
-                window.location.hash = '#explore';
-                setExploreRoute('hub');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-            />
-          )}
+            {exploreRoute === 'forecasts' && (
+              <WhatsGoingToHappenPage
+                onBackToHome={() => {
+                  window.location.hash = '#';
+                  setExploreRoute(null);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onBackToExplore={() => {
+                  window.location.hash = '#explore';
+                  setExploreRoute('hub');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
 
-          {exploreRoute === 'transits' && (
-            <TransitPage
-              onBackToHome={() => {
-                window.location.hash = '#';
-                setExploreRoute(null);
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              onBackToExplore={() => {
-                window.location.hash = '#explore';
-                setExploreRoute('hub');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-            />
-          )}
+            {exploreRoute === 'transits' && (
+              <TransitPage
+                onBackToHome={() => {
+                  window.location.hash = '#';
+                  setExploreRoute(null);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onBackToExplore={() => {
+                  window.location.hash = '#explore';
+                  setExploreRoute('hub');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
+          </Suspense>
         </main>
 
         <Footer onOpenLegal={openLegalModal} />
-        <LegalModal
-          isOpen={legalModal.isOpen}
-          onClose={() => setLegalModal({ ...legalModal, isOpen: false })}
-          title={legalModal.title}
-          content={legalModal.content}
-        />
+        <Suspense fallback={null}>
+          <LegalModal
+            isOpen={legalModal.isOpen}
+            onClose={() => setLegalModal({ ...legalModal, isOpen: false })}
+            title={legalModal.title}
+            content={legalModal.content}
+          />
+        </Suspense>
         <WhatsAppButton />
         <ContentProtection />
       </div>
@@ -516,21 +582,26 @@ If you have any questions regarding this Privacy Policy or how your data is hand
       {/* Why Astrofied Section */}
       <section id="why-astrofied" className={`py-12 sm:py-16 md:py-18 lg:py-20 overflow-hidden ${isDarkMode ? '' : 'bg-white'}`}>
         <div className="container mx-auto px-4 sm:px-6">
-          <div className="flex flex-col-reverse md:flex-row items-center gap-8 md:gap-10 lg:gap-12 xl:gap-16">
+          <div className="flex flex-col-reverse xl:flex-row items-center gap-8 xl:gap-16">
             <motion.div
               initial={{ opacity: 0.8, x: -10 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.4, ease: "easeOut" }}
-              className="w-full md:w-5/12 aspect-square glass rounded-full overflow-hidden shadow-2xl relative flex items-center justify-center p-4 border-4 border-gold/30"
+              className="hidden xl:flex w-full xl:w-5/12 aspect-square glass rounded-full overflow-hidden shadow-2xl relative items-center justify-center p-4 border-4 border-gold/30"
             >
-              <motion.img
-                src={zodiacWheel}
-                alt="Zodiac Wheel"
-                className="w-full h-full object-contain will-change-transform"
+              <motion.div
+                className="w-full h-full will-change-transform flex items-center justify-center"
                 animate={{ rotate: 360 }}
                 transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-              />
+              >
+                <ProtectedCanvasImage
+                  src={zodiacWheel}
+                  alt="Zodiac Wheel"
+                  className="w-full h-full object-contain"
+                  loading="lazy"
+                />
+              </motion.div>
               <div className="absolute inset-0 bg-gold/5 rounded-full pointer-events-none" />
             </motion.div>
 
@@ -539,10 +610,10 @@ If you have any questions regarding this Privacy Policy or how your data is hand
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.4, ease: "easeOut" }}
-              className="w-full md:w-7/12"
+              className="w-full xl:w-7/12"
             >
               <div className="flex flex-col sm:flex-row items-center gap-3 mb-6 md:mb-8">
-                <img
+                <ProtectedCanvasImage
                   src={logo}
                   alt="Astrofied Logo"
                   className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 lg:w-36 xl:w-44 lg:h-36 xl:h-44 object-contain"
@@ -558,7 +629,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
               </div>
               <button
                 onClick={() => {
-                  new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3').play().catch(() => {});
+                  new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3').play().catch(() => { });
                   setIsDetailsModalOpen(true);
                 }}
                 className={`mt-4 font-bold transition-all flex items-center gap-2 hover:translate-x-1 cursor-pointer ${isDarkMode ? 'text-gold' : 'text-[#A30000]'}`}
@@ -573,7 +644,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
       {/* Services Section */}
       <Services />
       <Pricing />
-      <Kundali />
+      <AcademySection />
       <Numerology />
 
       {/* About Us Section */}
@@ -592,12 +663,12 @@ If you have any questions regarding this Privacy Policy or how your data is hand
                 transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
                 className="relative z-10 w-full"
               >
-                <img
+                <ProtectedCanvasImage
                   src={aboutSj}
                   alt="Prasanta Chakraborty"
                   className="w-full h-auto max-w-full drop-shadow-[0_20px_50px_rgba(212,175,55,0.3)] transition-transform duration-700"
                   style={{
-                     filter: isDarkMode
+                    filter: isDarkMode
                       ? 'drop-shadow(0 0 20px rgba(212, 175, 55, 0.2))'
                       : 'drop-shadow(0 0 20px rgba(75, 0, 130, 0.1))'
                   }}
@@ -725,16 +796,18 @@ If you have any questions regarding this Privacy Policy or how your data is hand
       {/* FAQs Section */}
       <FAQs />
       <Footer onOpenLegal={openLegalModal} />
-      <LegalModal
-        isOpen={legalModal.isOpen}
-        onClose={() => setLegalModal({ ...legalModal, isOpen: false })}
-        title={legalModal.title}
-        content={legalModal.content}
-      />
-      <ExploreModal
-        isOpen={isDetailsModalOpen}
-        onClose={() => setIsDetailsModalOpen(false)}
-      />
+      <Suspense fallback={null}>
+        <LegalModal
+          isOpen={legalModal.isOpen}
+          onClose={() => setLegalModal({ ...legalModal, isOpen: false })}
+          title={legalModal.title}
+          content={legalModal.content}
+        />
+        <ExploreModal
+          isOpen={isDetailsModalOpen}
+          onClose={() => setIsDetailsModalOpen(false)}
+        />
+      </Suspense>
       <WhatsAppButton />
       <ContentProtection />
     </div>

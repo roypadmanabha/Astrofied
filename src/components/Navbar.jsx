@@ -5,8 +5,9 @@ import { Sun, Moon, Home, Heart, UserCheck, Star, Sparkles, BookOpen, Compass, I
 import { getNewsfiedPosts, subscribeToNewsfied, getInitialPostsSync } from '../lib/newsfiedStorage';
 
 import logo from '../assets/logo.webp';
+import ProtectedCanvasImage from './ProtectedCanvasImage';
 
-export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
+export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isAcademy }) {
     const [isOpen, setIsOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const { isDarkMode, toggleTheme } = useTheme();
@@ -23,7 +24,27 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
         };
     }, []);
 
-    const isExploreRoute = !!isExplore || (!!currentHash && (
+    const leaveAcademyToUrl = (hashValue = '') => {
+        if (typeof window === 'undefined') return false;
+        const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+        if (path === '/academy' || path.endsWith('/academy')) {
+            const targetUrl = hashValue && hashValue !== '#' ? `/${hashValue}` : '/';
+            window.history.pushState({}, '', targetUrl);
+            window.dispatchEvent(new PopStateEvent('popstate'));
+            if (hashValue && hashValue !== '#') {
+                window.dispatchEvent(new HashChangeEvent('hashchange'));
+            }
+            return true;
+        }
+        return false;
+    };
+
+    const isAcademyRoute = !!isAcademy || (typeof window !== 'undefined' && (
+        window.location.pathname.toLowerCase().replace(/\/+$/, '') === '/academy' ||
+        window.location.pathname.toLowerCase().replace(/\/+$/, '').endsWith('/academy')
+    ));
+
+    const isExploreRoute = !isAcademyRoute && (!!isExplore || (!!currentHash && (
         currentHash.startsWith('#explore') || 
         currentHash.startsWith('#political') || 
         currentHash.startsWith('#rashifal') || 
@@ -32,7 +53,7 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
         currentHash.startsWith('#whats-going-to-happen') || 
         currentHash.startsWith('#transits') || 
         currentHash.startsWith('#transit')
-    ));
+    )));
 
     // Temporary announcement bar active till Dec 31, 2026, 11:59:59 PM (IST)
     const [isAnnouncementActive] = useState(() => {
@@ -61,7 +82,15 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
 
     const hasNewsfiedPosts = Array.isArray(newsfiedPosts) && newsfiedPosts.length > 0;
 
-    const desktopNavLinks = isExploreRoute
+    const desktopNavLinks = isAcademyRoute
+        ? [
+            { name: 'Home', href: '#' },
+            { name: 'Courses', href: '#courses' },
+            { name: 'Faculty', href: '#faculty' },
+            { name: 'Admissions', href: '#admissions' },
+            { name: 'About Us', href: '#about-us' },
+        ]
+        : isExploreRoute
         ? [
             { name: 'Home', href: '#' },
             { name: 'Services', href: '#pricing' },
@@ -94,7 +123,20 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
             { name: 'Contact', href: '#footer' },
         ];
 
-    const mobileNavSections = [
+    const mobileNavSections = isAcademyRoute
+        ? [
+            {
+                title: "ASTROFIED ACADEMY",
+                links: [
+                    { name: 'Home', href: '#', icon: Home },
+                    { name: 'Courses', href: '#courses', icon: BookOpen },
+                    { name: 'Faculty', href: '#faculty', icon: Users },
+                    { name: 'Admissions', href: '#admissions', icon: CheckCircle2 },
+                    { name: 'About Us', href: '#about-us', icon: Info },
+                ]
+            }
+        ]
+        : [
         {
             title: "ASTRO SERVICES",
             links: [
@@ -107,7 +149,7 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
                     isGradient: true,
                     disabled: false 
                 }] : []),
-                { name: 'Free Kundali', href: '#kundali', icon: Sparkles, badge: 'FREE', isHighlight: true },
+                { name: 'Astrofied Academy', href: '#academy', icon: Sparkles, badge: 'NEW', isHighlight: true },
                 { name: 'Numero', href: '#numerology', icon: Hash },
                 { name: 'Panchang', href: '#panchang', icon: Compass },
                 { name: 'Gemstones', href: '/gemstones', icon: Gem, badge: 'Remedies' },
@@ -159,7 +201,7 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
         const targetHref = link.href === '/about'
             ? ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:5003' : '/about')
             : link.href === '/gemstones'
-                ? ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:5004' : '/gemstones/')
+                ? ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:5175' : '/gemstones/')
                 : link.href;
 
         // Immediately unlock body scroll and resume Lenis before scrolling
@@ -175,7 +217,9 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
             const cleanHash = targetHref.replace(/\/+$/, '');
 
             if (cleanHash === '#' || cleanHash === '') {
-                if (isExploreRoute) {
+                if (isAcademyRoute) {
+                    leaveAcademyToUrl('#');
+                } else if (isExploreRoute) {
                     window.location.hash = '#';
                     window.dispatchEvent(new HashChangeEvent('hashchange'));
                 }
@@ -203,12 +247,13 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
             }
 
             if (isExploreRoute) {
-                // When navigating from Explore hub/subpages to homepage sections
+                // When navigating from Explore subpages to homepage sections
                 window.location.hash = cleanHash;
                 window.dispatchEvent(new HashChangeEvent('hashchange'));
             } else {
-                // Already on homepage, update URL without instant snapping
-                window.history.pushState(null, '', cleanHash);
+                // Already on homepage or Academy page: keep current pathname & scroll smoothly
+                const targetUrl = isAcademyRoute ? `/academy${cleanHash}` : cleanHash;
+                window.history.pushState(null, '', targetUrl);
 
                 const scrollToElement = () => {
                     document.body.style.overflow = '';
@@ -251,7 +296,7 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             onClick={() => setIsOpen(false)}
-                            className="fixed inset-0 z-[90] bg-black/60 backdrop-blur-sm xl:hidden"
+                            className={`fixed inset-0 z-[90] bg-black/60 backdrop-blur-sm ${isAcademyRoute ? 'lg:hidden' : 'xl:hidden'}`}
                         />
 
                         {/* Drawer Menu */}
@@ -260,7 +305,7 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
                             animate={{ x: 0 }}
                             exit={{ x: '-100%' }}
                             transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-                            className={`fixed top-0 left-0 bottom-0 w-[88%] sm:w-[380px] md:w-[400px] xl:hidden z-[100] flex flex-col justify-between overflow-hidden shadow-2xl ${
+                            className={`fixed top-0 left-0 bottom-0 w-[88%] sm:w-[380px] md:w-[400px] ${isAcademyRoute ? 'lg:hidden' : 'xl:hidden'} z-[100] flex flex-col justify-between overflow-hidden shadow-2xl ${
                                 isDarkMode 
                                     ? 'bg-[#0E0A1A] border-r border-gold/20 text-white' 
                                     : 'bg-[#FCFBF7] border-r border-[#A30000]/15 text-stone-900'
@@ -278,7 +323,10 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
                                     className="flex items-center gap-2.5 cursor-pointer"
                                     onClick={() => {
                                         setIsOpen(false);
-                                        if (isExploreRoute) {
+                                        if (isAcademyRoute) {
+                                            leaveAcademyToUrl('#');
+                                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                                        } else if (isExploreRoute) {
                                             window.location.hash = '#';
                                             window.dispatchEvent(new HashChangeEvent('hashchange'));
                                             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -287,7 +335,7 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
                                         }
                                     }}
                                 >
-                                    <img
+                                    <ProtectedCanvasImage
                                         src={logo}
                                         alt="Astrofied Logo"
                                         fetchPriority="high"
@@ -297,23 +345,33 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
                                         style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply' }}
                                     />
                                     <div className="flex flex-col">
-                                        <span 
-                                            className={`text-xl font-nunito tracking-tight bg-clip-text text-transparent bg-gradient-to-r leading-tight ${
-                                                isDarkMode 
-                                                    ? 'from-red-600 to-[#f0fe4f]' 
-                                                    : 'from-black to-[#A30000]'
-                                            }`}
-                                            style={{
-                                                fontWeight: 650,
-                                                fontVariationSettings: "'wght' 650",
-                                                backgroundImage: isDarkMode
-                                                    ? 'linear-gradient(to right, #dc2626, #f0fe4f)'
-                                                    : 'linear-gradient(to right, #000000, #A30000)',
-                                                WebkitBackgroundClip: 'text',
-                                                WebkitTextFillColor: 'transparent',
-                                            }}
-                                        >
-                                            Astrofied
+                                        <span className="inline-flex items-center gap-1.5 text-lg sm:text-xl font-nunito force-nunito tracking-tight leading-tight">
+                                            <span 
+                                                className={`font-nunito bg-clip-text text-transparent bg-gradient-to-r ${
+                                                    isDarkMode 
+                                                        ? 'from-red-600 to-[#f0fe4f]' 
+                                                        : 'from-black to-[#A30000]'
+                                                }`}
+                                                style={{
+                                                    fontWeight: 650,
+                                                    fontVariationSettings: "'wght' 650",
+                                                    backgroundImage: isDarkMode
+                                                        ? 'linear-gradient(to right, #dc2626, #f0fe4f)'
+                                                        : 'linear-gradient(to right, #000000, #A30000)',
+                                                    WebkitBackgroundClip: 'text',
+                                                    WebkitTextFillColor: 'transparent',
+                                                }}
+                                            >
+                                                Astrofied
+                                            </span>
+                                            {isAcademyRoute && (
+                                                <span
+                                                    className={`font-nunito ${isDarkMode ? 'text-[#f0fe4f]' : 'text-[#FF0000]'}`}
+                                                    style={{ fontWeight: 700 }}
+                                                >
+                                                    Academy
+                                                </span>
+                                            )}
                                         </span>
                                         <div className="flex items-center gap-1 mt-0.5">
                                             <span className={`text-[10px] sm:text-[11px] font-semibold font-mulish tracking-tight ${
@@ -475,14 +533,14 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
             <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
                 <nav
                     className={`w-full transition-all duration-500 ${
-                        isExploreRoute && !isDarkMode
+                        (isExploreRoute || isAcademyRoute) && !isDarkMode
                             ? `${scrolled ? 'py-2 shadow-md' : 'py-3 md:py-4 shadow-sm'} bg-[#f5f5dd] border-b border-black/10`
                             : `backdrop-blur-md ${scrolled 
                                 ? isDarkMode ? 'py-2 bg-black/60 border-b border-gold/20 shadow-2xl' : 'py-2 bg-white/60 border-b border-[#A30000]/10 shadow-xl'
                                 : 'py-3 md:py-4 bg-transparent'}`
                     }`}
                     style={
-                        isExploreRoute && !isDarkMode
+                        (isExploreRoute || isAcademyRoute) && !isDarkMode
                             ? { backgroundColor: '#f5f5dd' }
                             : undefined
                     }
@@ -497,7 +555,10 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
                         className="flex items-center gap-1 sm:gap-1.5 cursor-pointer shrink-0"
                         onClick={() => {
                             setIsOpen(false);
-                            if (isExploreRoute) {
+                            if (isAcademyRoute) {
+                                leaveAcademyToUrl('#');
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                            } else if (isExploreRoute) {
                                 window.location.hash = '#';
                                 window.dispatchEvent(new HashChangeEvent('hashchange'));
                                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -510,28 +571,41 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
                             }
                         }}
                     >
-                        <img
+                        <ProtectedCanvasImage
                             src={logo}
                             alt="Astrofied Logo"
                             className="w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 xl:w-12 xl:h-12 object-contain"
                             style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply', marginRight: '-2px' }}
                         />
                         <span
-                            className={`text-2xl sm:text-3xl xl:text-3xl 2xl:text-4xl font-nunito font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r ${
-                                isDarkMode 
-                                    ? 'from-red-600 to-[#f0fe4f]' 
-                                    : 'from-black to-[#FF0000]'
-                            }`}
+                            className={`${
+                                isAcademyRoute
+                                    ? 'text-[1.15rem] min-[360px]:text-xl sm:text-2xl lg:text-2xl xl:text-3xl 2xl:text-4xl'
+                                    : 'text-2xl sm:text-3xl xl:text-3xl 2xl:text-4xl'
+                            } font-nunito force-nunito font-bold tracking-tight whitespace-nowrap inline-flex items-center gap-1.5 sm:gap-2`}
                         >
-                            Astrofied
+                            <span
+                                className={`font-nunito bg-clip-text text-transparent bg-gradient-to-r ${
+                                    isDarkMode 
+                                        ? 'from-red-600 to-[#f0fe4f]' 
+                                        : 'from-black to-[#FF0000]'
+                                }`}
+                            >
+                                Astrofied
+                            </span>
+                            {isAcademyRoute && (
+                                <span className={`font-nunito ${isDarkMode ? 'text-[#f0fe4f]' : 'text-[#FF0000]'}`}>
+                                    Academy
+                                </span>
+                            )}
                         </span>
                     </motion.div>
                 </div>
 
                 {/* Right Section: Desktop Links (xl+) + Toggle (All screens) */}
                 <div className="flex items-center gap-3 sm:gap-4 xl:gap-6 2xl:gap-8 shrink-0">
-                    {/* Desktop Links (Visible only on xl and above) */}
-                    <div className="hidden xl:flex items-center gap-4 2xl:gap-7">
+                    {/* Desktop Links */}
+                    <div className={`${isAcademyRoute ? 'hidden lg:flex lg:gap-5 xl:gap-6' : 'hidden xl:flex xl:gap-4'} items-center 2xl:gap-7`}>
                         {desktopNavLinks.map((link) => {
                             const isJournals = link.name === 'Journals';
                             const isExplore = link.name === 'Explore';
@@ -542,7 +616,7 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
                                     key={link.name}
                                     disabled={link.disabled}
                                     onClick={() => handleNavClick(link)}
-                                    className={`text-lg font-mulish font-medium transition-all relative group bg-transparent border-none p-0 whitespace-nowrap ${
+                                    className={`${isAcademyRoute ? 'text-base xl:text-lg' : 'text-lg'} font-mulish font-medium transition-all relative group bg-transparent border-none p-0 whitespace-nowrap ${
                                         link.disabled
                                             ? 'opacity-40 cursor-not-allowed text-gray-400 select-none pointer-events-none'
                                             : isGradientLink
@@ -598,8 +672,8 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore }) {
                         )}
                     </motion.button>
 
-                    {/* Mobile & Tablet Menu Toggle (Hidden on xl desktop, rightmost element) */}
-                    <div className="xl:hidden flex items-center">
+                    {/* Mobile & Tablet Menu Toggle */}
+                    <div className={`${isAcademyRoute ? 'lg:hidden' : 'xl:hidden'} flex items-center`}>
                         <button
                             onClick={() => setIsOpen(!isOpen)}
                             className="group flex flex-col justify-center items-end w-7 h-7 gap-[5px] focus:outline-none transition-all duration-300 cursor-pointer bg-transparent border-none p-0"

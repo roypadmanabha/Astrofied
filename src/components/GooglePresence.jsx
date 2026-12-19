@@ -2,6 +2,7 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
 import googleQr from '../assets/google_qr.jpg';
+import ProtectedCanvasImage from './ProtectedCanvasImage';
 
 export default function GooglePresence() {
   const { isDarkMode } = useTheme();
@@ -76,7 +77,7 @@ export default function GooglePresence() {
                         isDarkMode ? 'shadow-black/50' : 'shadow-black/10'
                       }`}
                     >
-                      <img 
+                      <ProtectedCanvasImage 
                         src={googleQr} 
                         alt="Google Reviews QR Code" 
                         className="w-full h-full object-contain rounded-lg"

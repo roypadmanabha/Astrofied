@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
 import { X, Check, ArrowRight } from 'lucide-react';
 import guidelinesImg from '../assets/consultation-guidelines.png';
+import ProtectedCanvasImage from './ProtectedCanvasImage';
 
 export default function ConsultationModal({ isOpen, onClose, onConfirm }) {
     const { isDarkMode } = useTheme();
@@ -68,14 +69,10 @@ export default function ConsultationModal({ isOpen, onClose, onConfirm }) {
                             <div className={`rounded-none overflow-hidden border shadow-lg ${
                                 isDarkMode ? 'border-white/5' : 'border-black/5'
                             }`}>
-                                <img
+                                <ProtectedCanvasImage
                                     src={guidelinesImg}
                                     alt="Consultation Guidelines"
                                     className="w-full h-auto object-contain"
-                                    onError={(e) => {
-                                        e.target.onerror = null;
-                                        e.target.src = 'https://via.placeholder.com/800x1200?text=Guidelines+Image+Loading...';
-                                    }}
                                 />
                             </div>
                         </div>

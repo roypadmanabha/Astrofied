@@ -4,6 +4,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import logo from '../assets/logo.webp';
 import ganesha from '../assets/ganesha.webp';
+import ProtectedCanvasImage from './ProtectedCanvasImage';
 
 const formatAstrofied = (text) => {
     if (!text) return text;
@@ -109,7 +110,7 @@ const ExploreModal = ({ isOpen, onClose }) => {
                         <div className="flex-1 relative overflow-hidden flex flex-col">
                             {/* Branded Watermark - Fixed in center of content area */}
                             <div className="absolute inset-0 flex items-center justify-center opacity-[0.12] pointer-events-none select-none z-0">
-                                <img
+                                <ProtectedCanvasImage
                                     src={logo}
                                     alt=""
                                     className="w-[80%] md:w-1/2 h-auto object-contain"
@@ -141,7 +142,7 @@ const ExploreModal = ({ isOpen, onClose }) => {
                                         transition={isMobile ? { duration: 0 } : { delay: 0.4, duration: 0.8 }}
                                         className="relative group"
                                     >
-                                        <img
+                                        <ProtectedCanvasImage
                                             src={ganesha}
                                             alt="Lord Ganesha"
                                             className="w-40 md:w-56 lg:w-64 h-auto object-contain drop-shadow-[0_10px_20px_rgba(212,175,55,0.3)] group-hover:drop-shadow-[0_15px_30px_rgba(212,175,55,0.5)] transition-all duration-500"

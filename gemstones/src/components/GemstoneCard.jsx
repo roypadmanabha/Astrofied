@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTheme } from '../context/ThemeContext';
+import ProtectedCanvasImage from './ProtectedCanvasImage';
 
 // A map of beautiful gradients representing the gemstones' color profile
 const gemstoneColorGradients = {
@@ -15,6 +17,7 @@ const gemstoneColorGradients = {
 };
 
 export default function GemstoneCard({ gemstone, index }) {
+  const { isDarkMode } = useTheme();
   const [imgError, setImgError] = useState(false);
   const [showFullDesc, setShowFullDesc] = useState(false);
 
@@ -41,23 +44,32 @@ export default function GemstoneCard({ gemstone, index }) {
       initial="hidden"
       whileInView="visible"
       viewport={{ once: true, margin: "-50px" }}
-      whileHover={{ y: -6, boxShadow: '0 12px 30px rgba(0, 0, 0, 0.08)' }}
-      className="gemstone-card relative overflow-hidden bg-[#f5f5dd] rounded-2xl sm:rounded-3xl border border-[#E5DFC2] p-2.5 sm:p-6 flex flex-col items-center text-center shadow-md hover:shadow-xl transition-all duration-300"
-      style={{ backgroundColor: '#f5f5dd' }}
+      whileHover={{
+        y: -6,
+        boxShadow: isDarkMode
+          ? '0 12px 30px rgba(240, 254, 79, 0.14)'
+          : '0 12px 30px rgba(0, 0, 0, 0.08)'
+      }}
+      className={`gemstone-card relative overflow-hidden rounded-2xl sm:rounded-3xl border p-2.5 sm:p-6 flex flex-col items-center text-center shadow-md hover:shadow-xl transition-all duration-300 ${
+        isDarkMode
+          ? 'bg-white/[0.04] backdrop-blur-md border-[#f0fe4f]/30 hover:border-[#f0fe4f]/70'
+          : 'bg-[#f5f5dd] border-[#E5DFC2]'
+      }`}
+      style={!isDarkMode ? { backgroundColor: '#f5f5dd' } : undefined}
     >
       
       {/* Top-Left Ribbon "ASTROFIED" */}
-      <div className="card-ribbon">
+      <div className={`card-ribbon ${isDarkMode ? 'card-ribbon-dark' : ''}`}>
         ASTROFIED
       </div>
 
       {/* Bottom-Right Gold Corner Triangle */}
-      <div className="card-gold-corner" />
+      <div className={`card-gold-corner ${isDarkMode ? 'card-gold-corner-dark' : ''}`} />
 
       {/* Gemstone Image Frame */}
       <div className="w-20 h-20 sm:w-32 sm:h-32 md:w-36 md:h-36 flex items-center justify-center mb-2 sm:mb-6 relative">
         {gemstone.imagePath && !imgError ? (
-          <img
+          <ProtectedCanvasImage
             src={gemstone.imagePath}
             alt={gemstone.name}
             onError={() => setImgError(true)}
@@ -78,12 +90,18 @@ export default function GemstoneCard({ gemstone, index }) {
       </div>
 
       {/* Gemstone Name */}
-      <h3 className="text-base sm:text-lg md:text-xl font-mulish font-extrabold mb-1 sm:mb-2 text-black leading-tight">
+      <h3 className={`text-base sm:text-lg md:text-xl font-mulish font-extrabold mb-1 sm:mb-2 leading-tight ${isDarkMode ? 'text-white' : 'text-black'}`}>
         {gemstone.name}
       </h3>
 
       {/* Planet Badge/Label */}
-      <div className="mb-2 sm:mb-4 px-2 sm:px-3.5 py-0.5 sm:py-1 rounded-[8px] sm:rounded-[10px] bg-gradient-to-r from-black to-[#D10000] text-white text-[8px] sm:text-[10px] font-mulish font-black tracking-[0.1em] sm:tracking-[0.15em] uppercase border-none shadow-sm shadow-[#D10000]/10">
+      <div
+        className={`mb-2 sm:mb-4 px-2 sm:px-3.5 py-0.5 sm:py-1 rounded-[8px] sm:rounded-[10px] text-[8px] sm:text-[10px] font-mulish font-black tracking-[0.1em] sm:tracking-[0.15em] uppercase shadow-sm ${
+          isDarkMode
+            ? 'bg-[#f0fe4f]/15 text-[#f0fe4f] border border-[#f0fe4f]/35'
+            : 'bg-gradient-to-r from-black to-[#D10000] text-white border-none shadow-[#D10000]/10'
+        }`}
+      >
         <span className="hidden sm:inline">Planet: </span>{gemstone.planet}
       </div>
 
@@ -98,7 +116,7 @@ export default function GemstoneCard({ gemstone, index }) {
               transition={{ duration: 0.35, ease: [0.04, 0.62, 0.23, 0.98] }}
               className="overflow-hidden w-full"
             >
-              <p className="text-[10px] sm:text-xs text-[#555555] leading-normal text-left font-mulish font-medium mb-2.5 pt-1">
+              <p className={`text-[10px] sm:text-xs leading-normal text-left font-mulish font-medium mb-2.5 pt-1 ${isDarkMode ? 'text-gray-300' : 'text-[#555555]'}`}>
                 {gemstone.description}
               </p>
             </motion.div>
@@ -107,14 +125,14 @@ export default function GemstoneCard({ gemstone, index }) {
         <button
           type="button"
           onClick={() => setShowFullDesc(!showFullDesc)}
-          className="text-[10px] font-bold text-[#D10000] hover:underline font-mulish focus:outline-none py-0.5"
+          className={`text-[10px] font-bold hover:underline font-mulish focus:outline-none py-0.5 ${isDarkMode ? 'text-[#f0fe4f]' : 'text-[#D10000]'}`}
         >
           {showFullDesc ? 'Read Less' : 'Read More'}
         </button>
       </div>
 
       {/* Desktop Description */}
-      <p className="hidden sm:block text-xs md:text-sm text-[#555555] leading-relaxed text-justify font-mulish font-medium flex-grow">
+      <p className={`hidden sm:block text-xs md:text-sm leading-relaxed text-justify font-mulish font-medium flex-grow ${isDarkMode ? 'text-gray-300' : 'text-[#555555]'}`}>
         {gemstone.description}
       </p>
 
@@ -136,6 +154,10 @@ export default function GemstoneCard({ gemstone, index }) {
           box-shadow: 0 2px 4px rgba(0,0,0,0.1);
           z-index: 10;
         }
+        .card-ribbon-dark {
+          background: linear-gradient(90deg, #B8860B, #f0fe4f, #B8860B);
+          color: #000000;
+        }
         @media (max-width: 639px) {
           .card-ribbon {
             top: 10px;
@@ -154,6 +176,9 @@ export default function GemstoneCard({ gemstone, index }) {
           background-color: var(--gold);
           clip-path: polygon(100% 0, 0 100%, 100% 100%);
           z-index: 10;
+        }
+        .card-gold-corner-dark {
+          background-color: var(--darkmode-yellow);
         }
       `}</style>
     </motion.div>

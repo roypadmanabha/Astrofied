@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import ExploreHeader from './ExploreHeader';
+import ProtectedCanvasImage from '../ProtectedCanvasImage';
 import { formatAstrofiedText } from './formatAstrofiedText';
 import { politicalCategories } from '../../data/politicalAnalysisData';
 import { 
@@ -163,16 +164,15 @@ export default function PoliticalAnalysisPage({ onBackToHome, onBackToExplore })
                     {/* Top Poster Image - Proportional & Clear on phone */}
                     <div className="relative w-full h-[145px] xs:h-[165px] sm:h-[220px] md:h-[270px] lg:h-[310px] shrink-0 rounded-lg sm:rounded-xl md:rounded-2xl overflow-hidden border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-black/50 flex items-center justify-center p-1 sm:p-2">
                       {/* Ambient soft backdrop */}
-                      <img
+                      <ProtectedCanvasImage
                         src={resolveImg(pred.image)}
                         alt=""
-                        aria-hidden="true"
                         className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-25 dark:opacity-35 scale-125 pointer-events-none select-none"
                         loading="lazy"
                         decoding="async"
                       />
                       {/* Intact Document/Poster */}
-                      <img
+                      <ProtectedCanvasImage
                         src={resolveImg(pred.image)}
                         alt={`${post.title} - Our Prediction`}
                         className="relative z-10 max-w-full max-h-full object-contain rounded-md sm:rounded-lg md:rounded-xl drop-shadow-md transition-transform duration-300 hover:scale-[1.01]"
@@ -237,16 +237,15 @@ export default function PoliticalAnalysisPage({ onBackToHome, onBackToExplore })
                     {/* Top Proof Image - Proportional & Clear on phone */}
                     <div className="relative w-full h-[145px] xs:h-[165px] sm:h-[220px] md:h-[270px] lg:h-[310px] shrink-0 rounded-lg sm:rounded-xl md:rounded-2xl overflow-hidden border border-black/10 dark:border-white/10 bg-black/[0.04] dark:bg-black/50 flex items-center justify-center p-1 sm:p-2">
                       {/* Ambient soft backdrop */}
-                      <img
+                      <ProtectedCanvasImage
                         src={resolveImg(res.image)}
                         alt=""
-                        aria-hidden="true"
                         className="absolute inset-0 w-full h-full object-cover blur-2xl opacity-25 dark:opacity-35 scale-125 pointer-events-none select-none"
                         loading="lazy"
                         decoding="async"
                       />
                       {/* Intact Proof Image */}
-                      <img
+                      <ProtectedCanvasImage
                         src={resolveImg(res.image)}
                         alt={`${post.title} - Results Proof`}
                         className="relative z-10 max-w-full max-h-full object-contain rounded-md sm:rounded-lg md:rounded-xl drop-shadow-md transition-transform duration-300 hover:scale-[1.01]"

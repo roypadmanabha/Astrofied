@@ -26,6 +26,7 @@ import mercuryHousesImg from '../assets/journals/mercury_in_houses_cover.webp';
 import marsHouseImg from '../assets/journals/mars_in_houses.webp';
 import sunHouseImg from '../assets/journals/sun_in_houses.webp';
 import moonHouseImg from '../assets/journals/moon_in_houses.webp';
+import ProtectedCanvasImage from './ProtectedCanvasImage';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://tbavyzcyjkkxnhctkiwo.supabase.co';
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRiYXZ5emN5amtreG5oY3RraXdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwNjg5ODgsImV4cCI6MjA5MzY0NDk4OH0.a0cMgX9qDRzOKujWkVpzau0b-frV6tPCZeyvAYJ9hbc';
@@ -110,8 +111,9 @@ const JournalCard = ({ journal, idx, isLast, isDarkMode, handleDownload, searchQ
             className="w-full rounded-md sm:rounded-lg md:rounded-xl overflow-hidden shadow-lg md:shadow-xl border md:border-[1.5px] border-[#f0fe4f] bg-white"
             style={{ maxWidth: '923px', aspectRatio: '923/1024' }}
           >
-            <img
+            <ProtectedCanvasImage
               src={getJournalImage(journal.title, journal.image_url) || defaultCoverImg}
+              fallbackSrc={defaultCoverImg}
               alt={journal.title}
               className="w-full h-full object-cover"
               loading="lazy"
@@ -179,7 +181,7 @@ const JournalsPromo = () => {
   return (
     <div className="w-full max-w-xl md:max-w-2xl mx-auto mb-12 px-4">
       <div
-        className="relative w-full rounded-[20px] overflow-hidden border border-[#A30000] shadow-lg bg-black cursor-pointer group"
+        className="relative w-full aspect-video rounded-[20px] overflow-hidden border border-[#A30000] shadow-lg bg-black cursor-pointer group"
         onContextMenu={(e) => e.preventDefault()}
         onClick={togglePlay}
         onMouseEnter={() => setIsHovered(true)}
@@ -188,9 +190,12 @@ const JournalsPromo = () => {
         <video
           ref={videoRef}
           src={journalsPromoVideo}
-          className="w-full h-auto block pointer-events-none rounded-[20px]"
+          className="w-full h-full object-cover block pointer-events-none rounded-[20px]"
           playsInline
-          preload="none"
+          preload="metadata"
+          controlsList="nodownload noplaybackrate"
+          disablePictureInPicture
+          onContextMenu={(e) => e.preventDefault()}
           onEnded={handleEnded}
         />
 
@@ -393,7 +398,7 @@ const AstrofiedJournals = () => {
         {/* Top Nav */}
         <header className={`fixed top-0 left-0 w-full z-50 px-3 min-[360px]:px-4 sm:px-6 md:px-12 py-3 sm:py-4 flex justify-between items-center ${isDarkMode ? 'bg-[#1a1a1a]/70' : 'bg-[#F4F1E1]/70'} backdrop-blur-lg border-b shadow-sm ${isDarkMode ? 'border-white/10 shadow-black/20' : 'border-black/10 shadow-black/5'} transition-all duration-300`}>
           <div className="flex items-center">
-            <img src={logo} alt="Astrofied Logo" className="h-5 sm:h-6 md:h-8 mr-1 sm:mr-1.5 md:mr-4 object-contain" />
+            <ProtectedCanvasImage src={logo} alt="Astrofied Logo" className="h-5 sm:h-6 md:h-8 mr-1 sm:mr-1.5 md:mr-4 object-contain" />
             <h1 className={`text-sm min-[360px]:text-base sm:text-xl md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r ${isDarkMode ? 'from-white to-[#E50000]' : 'from-black to-[#FF0000]'}`} style={{ fontFamily: '"Nunito", sans-serif', fontWeight: 700 }}>
               Astrofied Journals
             </h1>
@@ -647,7 +652,7 @@ const AstrofiedJournals = () => {
                 </h2>
 
                 <div className="w-[60%] sm:w-[50%] lg:w-[85%] max-w-[210px] sm:max-w-[260px] lg:max-w-[380px] xl:max-w-[440px] rounded-2xl lg:rounded-[28px] overflow-hidden shadow-xl sm:shadow-2xl bg-transparent border-[1.5px] border-[#f0fe4f]">
-                  <img
+                  <ProtectedCanvasImage
                     src={journalsCollage}
                     alt="Astrofied Journals Collage"
                     className="w-full h-auto object-contain"
@@ -670,7 +675,7 @@ const AstrofiedJournals = () => {
                 <div className="flex w-full justify-center">
                   <button
                     onClick={handleLogin}
-                    className={`w-auto min-w-[200px] sm:min-w-[240px] py-2.5 sm:py-3.5 px-6 sm:px-8 text-sm sm:text-base lg:text-xl font-bold rounded-xl lg:rounded-2xl transition-all duration-300 hover:scale-105 active:scale-95 shadow-md font-['Nunito'] journals-explore-btn cursor-pointer
+                    className={`w-auto min-w-[200px] sm:min-w-[240px] py-2.5 sm:py-3.5 px-6 sm:px-8 text-sm sm:text-base lg:text-xl font-normal rounded-xl lg:rounded-2xl transition-all duration-300 hover:scale-105 active:scale-95 shadow-md font-['Nunito'] journals-explore-btn cursor-pointer
                   ${isDarkMode
                         ? 'bg-white text-black hover:bg-[#f0fe4f] hover:text-black shadow-white/10 hover:shadow-gold/20'
                         : 'bg-gradient-to-r from-black to-red-600 text-white shadow-none hover:opacity-90'

@@ -1,0 +1,23 @@
+/m/*
+  X-Robots-Tag: noindex, noimageindex
+  X-Content-Type-Options: nosniff
+
+/assets/*
+  X-Robots-Tag: noindex, noimageindex
+  X-Content-Type-Options: nosniff
+
+/political/*
+  X-Robots-Tag: noindex, noimageindex
+  X-Content-Type-Options: nosniff
+
+/newsfied-images/*
+  X-Robots-Tag: noindex, noimageindex
+  X-Content-Type-Options: nosniff
+
+/testimonials/*
+  X-Robots-Tag: noindex, noimageindex
+  X-Content-Type-Options: nosniff
+
+/gemstones/*
+  X-Robots-Tag: noindex, noimageindex
+  X-Content-Type-Options: nosniff

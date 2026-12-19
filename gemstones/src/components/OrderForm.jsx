@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { motion, LayoutGroup } from 'framer-motion';
 import { Loader2, AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 import { isValidIndianMobile } from '../lib/constants';
 import LegalModal from './LegalModal';
 import OfflineReceiptModal from './OfflineReceiptModal';
 
 const TERMS_CONTENT = `
-<ol class="list-decimal pl-4 sm:pl-5 space-y-3 sm:space-y-4 text-justify font-mulish text-[#0A1931]/90">
+<ol class="list-decimal pl-4 sm:pl-5 space-y-3 sm:space-y-4 text-justify font-mulish opacity-90">
   <li><strong>Payment Agreement:</strong> You solely agree to bear the full cost and make the complete payment for the gemstone.</li>
   <li><strong>Voluntary Decision:</strong> The gemstone was suggested by our astrologer, and you confirm that you are purchasing it voluntarily, with absolute personal consent and without any force or obligation.</li>
   <li><strong>Realisation of Remedies:</strong> There is no guarantee that a gemstone can resolve your life's problems instantly or within a fraction of a second; astrological remedies work gradually over time.</li>
@@ -51,6 +52,7 @@ const localPincodeDatabase = [
 ];
 
 export default function OrderForm({ onSubmitSuccess }) {
+  const { isDarkMode } = useTheme();
   // Form Field States
   const [formPurchaseMode, setFormPurchaseMode] = useState('online'); // 'online' | 'offline'
   const [isOfflineModalOpen, setIsOfflineModalOpen] = useState(false);
@@ -698,26 +700,71 @@ export default function OrderForm({ onSubmitSuccess }) {
     }
   };
 
+  const labelClass = `text-[10px] font-black uppercase tracking-[0.2em] font-mulish ${
+    isDarkMode ? 'text-[#f0fe4f]' : 'text-[#D10000]'
+  }`;
+  const inputClass = `w-full rounded-xl px-3 py-2.5 sm:px-4 sm:py-3.5 text-sm sm:text-base focus:outline-none focus:ring-2 transition-all font-bold ${
+    isDarkMode
+      ? 'bg-white/5 border border-white/20 text-white placeholder:text-gray-500 focus:ring-[#f0fe4f]/60 focus:border-[#f0fe4f] [color-scheme:dark]'
+      : 'bg-white border border-[#E5DFC2] text-black focus:ring-[#D10000]'
+  }`;
+  const inputGroupClass = `flex rounded-xl border focus-within:ring-2 transition-all overflow-hidden ${
+    isDarkMode
+      ? 'bg-white/5 border-white/20 focus-within:ring-[#f0fe4f]/60 focus-within:border-[#f0fe4f]'
+      : 'bg-white border-[#E5DFC2] focus-within:ring-[#D10000]'
+  }`;
+  const readonlyGroupClass = `flex rounded-xl border overflow-hidden ${
+    isDarkMode ? 'bg-white/[0.03] border-white/15' : 'bg-white border-[#E5DFC2]'
+  }`;
+  const addonLeftClass = `border-r px-3 py-2.5 sm:px-3.5 sm:py-3.5 text-sm sm:text-base font-extrabold select-none flex items-center justify-center font-mulish ${
+    isDarkMode ? 'bg-white/10 border-white/15 text-[#f0fe4f]' : 'bg-[#E5DFC2]/50 border-[#E5DFC2] text-[#555555]'
+  }`;
+  const addonRightClass = `border-l px-3 py-2.5 sm:px-3.5 sm:py-3.5 text-sm sm:text-base font-extrabold select-none flex items-center justify-center font-mulish ${
+    isDarkMode ? 'bg-white/10 border-white/15 text-[#f0fe4f]' : 'bg-[#E5DFC2]/50 border-[#E5DFC2] text-[#555555]'
+  }`;
+  const innerInputClass = `w-full bg-transparent px-3.5 py-2.5 sm:px-4 sm:py-3.5 text-sm sm:text-base focus:outline-none border-none font-extrabold ${
+    isDarkMode ? 'text-white placeholder:text-gray-500' : 'text-black'
+  }`;
+  const errorClass = `flex items-center gap-1 text-[10px] font-bold font-mulish mt-0.5 ${
+    isDarkMode ? 'text-red-400' : 'text-[#D10000]'
+  }`;
+  const optionClass = isDarkMode ? 'bg-[#0A0A0A] text-white' : 'bg-white text-black';
+
   return (
-    <section id="order-form" className="py-10 sm:py-16 md:py-24 bg-white border-t border-[#E5DFC2] transition-colors duration-300">
+    <section
+      id="order-form"
+      className={`py-10 sm:py-16 md:py-24 border-t transition-colors duration-500 ${
+        isDarkMode ? 'bg-transparent border-[#f0fe4f]/20' : 'bg-white border-[#E5DFC2]'
+      }`}
+    >
       <div className="container mx-auto px-4 md:px-12 max-w-6xl">
 
         {/* Purchase Mode Selector Tabs */}
         <div className="flex justify-center mb-6 sm:mb-12">
           <LayoutGroup id="purchaseModeTabs">
-            <div className="relative grid grid-cols-2 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl bg-[#f5f5dd] border border-[#E5DFC2] shadow-sm w-full max-w-[220px] sm:max-w-sm">
+            <div
+              className={`relative grid grid-cols-2 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl border shadow-sm w-full max-w-[220px] sm:max-w-sm ${
+                isDarkMode
+                  ? 'bg-white/5 backdrop-blur-md border-[#f0fe4f]/30'
+                  : 'bg-[#f5f5dd] border-[#E5DFC2]'
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => setFormPurchaseMode('online')}
                 className={`relative z-10 py-1.5 sm:py-3 rounded-lg sm:rounded-xl font-bold text-xs sm:text-base font-mulish transition-colors duration-300 flex items-center justify-center cursor-pointer select-none ${
-                  formPurchaseMode === 'online' ? 'text-white' : 'text-[#555555] hover:text-black'
+                  formPurchaseMode === 'online'
+                    ? (isDarkMode ? 'text-black' : 'text-white')
+                    : (isDarkMode ? 'text-gray-300 hover:text-white' : 'text-[#555555] hover:text-black')
                 }`}
               >
                 <span>Online</span>
                 {formPurchaseMode === 'online' && (
                   <motion.div
                     layoutId="activeTabPill"
-                    className="absolute inset-0 bg-[#D10000] rounded-lg sm:rounded-xl shadow-md -z-10"
+                    className={`absolute inset-0 rounded-lg sm:rounded-xl shadow-md -z-10 ${
+                      isDarkMode ? 'bg-[#f0fe4f]' : 'bg-[#D10000]'
+                    }`}
                     transition={{ type: "spring", stiffness: 500, damping: 35, mass: 0.8 }}
                   />
                 )}
@@ -726,14 +773,18 @@ export default function OrderForm({ onSubmitSuccess }) {
                 type="button"
                 onClick={() => setFormPurchaseMode('offline')}
                 className={`relative z-10 py-1.5 sm:py-3 rounded-lg sm:rounded-xl font-bold text-xs sm:text-base font-mulish transition-colors duration-300 flex items-center justify-center cursor-pointer select-none ${
-                  formPurchaseMode === 'offline' ? 'text-white' : 'text-[#555555] hover:text-black'
+                  formPurchaseMode === 'offline'
+                    ? (isDarkMode ? 'text-black' : 'text-white')
+                    : (isDarkMode ? 'text-gray-300 hover:text-white' : 'text-[#555555] hover:text-black')
                 }`}
               >
                 <span>Offline</span>
                 {formPurchaseMode === 'offline' && (
                   <motion.div
                     layoutId="activeTabPill"
-                    className="absolute inset-0 bg-[#D10000] rounded-lg sm:rounded-xl shadow-md -z-10"
+                    className={`absolute inset-0 rounded-lg sm:rounded-xl shadow-md -z-10 ${
+                      isDarkMode ? 'bg-[#f0fe4f]' : 'bg-[#D10000]'
+                    }`}
                     transition={{ type: "spring", stiffness: 500, damping: 35, mass: 0.8 }}
                   />
                 )}
@@ -752,22 +803,28 @@ export default function OrderForm({ onSubmitSuccess }) {
             transition={{ duration: 0.4, ease: "easeOut" }}
             className="w-full lg:w-5/12 text-center lg:text-left space-y-6"
           >
-            <h2 className="text-2xl sm:text-4xl md:text-5xl lg:text-7xl font-bold font-mulish leading-[1.1] text-black">
-              <span className="text-[#D10000]">Complete</span> Your Purchase
+            <h2 className={`text-2xl sm:text-4xl md:text-5xl lg:text-7xl font-bold font-mulish leading-[1.1] ${isDarkMode ? 'text-white' : 'text-black'}`}>
+              <span className={isDarkMode ? 'text-[#f0fe4f]' : 'text-[#D10000]'}>Complete</span> Your Purchase
             </h2>
-            <p className="text-sm sm:text-base md:text-lg lg:text-xl opacity-80 leading-relaxed text-[#555555] font-mulish">
+            <p className={`text-sm sm:text-base md:text-lg lg:text-xl opacity-80 leading-relaxed font-mulish ${isDarkMode ? 'text-gray-300' : 'text-[#555555]'}`}>
               Please fill in your personal details to complete your gemstone order. Our support team will confirm and assist you.
             </p>
-            <p className="text-xs sm:text-sm font-semibold text-[#D10000] font-mulish">
+            <p className={`text-xs sm:text-sm font-semibold font-mulish ${isDarkMode ? 'text-[#f0fe4f]' : 'text-[#D10000]'}`}>
               {formPurchaseMode === 'offline'
                 ? '* Explicitly for offline or cash purchase of remedies & gemstones.'
                 : '* This is explicitly for online payment purchase and not for cash.'}
             </p>
-            <div className="bg-[#FAF9F6] border border-[#E5DFC2]/60 rounded-2xl p-5 text-left space-y-2 shadow-sm">
-              <h4 className="text-xs sm:text-sm font-black uppercase tracking-wider text-[#D10000] font-mulish">
+            <div
+              className={`border rounded-2xl p-5 text-left space-y-2 shadow-sm ${
+                isDarkMode
+                  ? 'bg-white/[0.04] backdrop-blur-md border-[#f0fe4f]/25'
+                  : 'bg-[#FAF9F6] border-[#E5DFC2]/60'
+              }`}
+            >
+              <h4 className={`text-xs sm:text-sm font-black uppercase tracking-wider font-mulish ${isDarkMode ? 'text-[#f0fe4f]' : 'text-[#D10000]'}`}>
                 PAYMENT POLICY
               </h4>
-              <p className="text-xs sm:text-sm leading-relaxed text-[#666666] font-mulish font-medium text-justify">
+              <p className={`text-xs sm:text-sm leading-relaxed font-mulish font-medium text-justify ${isDarkMode ? 'text-gray-300' : 'text-[#666666]'}`}>
                 We offer a flexible split-payment option for the convenience of our clients. You must pay 50% of the total amount of a prescribed gemstone as an advance payment, while the remaining 50% is due just before receiving the gemstone.
               </p>
             </div>
@@ -779,13 +836,17 @@ export default function OrderForm({ onSubmitSuccess }) {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.4, ease: "easeOut" }}
-            className="w-full lg:w-6/12 bg-[#f5f5dd] rounded-2xl sm:rounded-3xl border border-[#E5DFC2] p-4 sm:p-8 md:p-10 shadow-xl shadow-black/[0.03]"
+            className={`w-full lg:w-6/12 rounded-2xl sm:rounded-3xl border p-4 sm:p-8 md:p-10 shadow-xl ${
+              isDarkMode
+                ? 'bg-black/60 backdrop-blur-xl border-[#f0fe4f]/25 shadow-black/50'
+                : 'bg-[#f5f5dd] border-[#E5DFC2] shadow-black/[0.03]'
+            }`}
           >
             <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-5 font-mulish">
 
               {/* Payment Type */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D10000] font-mulish">
+                <label className={labelClass}>
                   Payment Type
                 </label>
                 <select
@@ -807,11 +868,11 @@ export default function OrderForm({ onSubmitSuccess }) {
                     setGemstoneError('');
                     setSizeError('');
                   }}
-                  className="w-full bg-white border border-[#E5DFC2] text-black rounded-xl px-3 py-2.5 sm:px-4 sm:py-3.5 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-[#D10000] transition-all cursor-pointer font-bold"
+                  className={`${inputClass} cursor-pointer`}
                 >
-                  <option value="" disabled>Select one</option>
-                  <option value="Advance Payment">Advance Payment</option>
-                  <option value="Pending Payment">Pending Payment</option>
+                  <option value="" disabled className={optionClass}>Select one</option>
+                  <option value="Advance Payment" className={optionClass}>Advance Payment</option>
+                  <option value="Pending Payment" className={optionClass}>Pending Payment</option>
                 </select>
               </div>
 
@@ -822,11 +883,11 @@ export default function OrderForm({ onSubmitSuccess }) {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     {/* Total Amount */}
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D10000] font-mulish">
+                      <label className={labelClass}>
                         Total Amount
                       </label>
-                      <div className="flex rounded-xl bg-white border border-[#E5DFC2] focus-within:ring-2 focus-within:ring-[#D10000] transition-all overflow-hidden">
-                        <span className="bg-[#E5DFC2]/50 border-r border-[#E5DFC2] text-[#555555] px-3 py-2.5 sm:px-3.5 sm:py-3.5 text-sm sm:text-base font-extrabold select-none flex items-center justify-center font-mulish">
+                      <div className={inputGroupClass}>
+                        <span className={addonLeftClass}>
                           ₹
                         </span>
                         <input
@@ -835,11 +896,11 @@ export default function OrderForm({ onSubmitSuccess }) {
                           value={formatAmountDisplay(totalAmount)}
                           onChange={handleTotalAmountChange}
                           onBlur={() => setTotalAmountTouched(true)}
-                          className="w-full bg-transparent text-black px-3.5 py-2.5 sm:px-4 sm:py-3.5 text-sm sm:text-base focus:outline-none border-none font-extrabold"
+                          className={innerInputClass}
                         />
                       </div>
                       {totalAmountError && (
-                        <div className="flex items-center gap-1 text-[#D10000] text-[10px] font-bold font-mulish mt-0.5">
+                        <div className={errorClass}>
                           <AlertCircle size={12} />
                           <span>{totalAmountError}</span>
                         </div>
@@ -848,11 +909,11 @@ export default function OrderForm({ onSubmitSuccess }) {
 
                     {/* Advance Amount */}
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D10000] font-mulish">
+                      <label className={labelClass}>
                         Advance Amount
                       </label>
-                      <div className="flex rounded-xl bg-white border border-[#E5DFC2] overflow-hidden">
-                        <span className="bg-[#E5DFC2]/50 border-r border-[#E5DFC2] text-[#555555] px-3 py-2.5 sm:px-3.5 sm:py-3.5 text-sm sm:text-base font-extrabold select-none flex items-center justify-center font-mulish">
+                      <div className={readonlyGroupClass}>
+                        <span className={addonLeftClass}>
                           ₹
                         </span>
                         <input
@@ -861,18 +922,18 @@ export default function OrderForm({ onSubmitSuccess }) {
                           value={advanceAmount ? formatAmountDisplay(advanceAmount) : '0'}
                           readOnly
                           disabled
-                          className="w-full bg-transparent text-black px-3.5 py-2.5 sm:px-4 sm:py-3.5 text-sm sm:text-base focus:outline-none border-none font-extrabold cursor-not-allowed"
+                          className={`${innerInputClass} cursor-not-allowed`}
                         />
                       </div>
                     </div>
 
                     {/* Pending Amount */}
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D10000] font-mulish">
+                      <label className={labelClass}>
                         Pending Amount
                       </label>
-                      <div className="flex rounded-xl bg-white border border-[#E5DFC2] overflow-hidden">
-                        <span className="bg-[#E5DFC2]/50 border-r border-[#E5DFC2] text-[#555555] px-3 py-2.5 sm:px-3.5 sm:py-3.5 text-sm sm:text-base font-extrabold select-none flex items-center justify-center font-mulish">
+                      <div className={readonlyGroupClass}>
+                        <span className={addonLeftClass}>
                           ₹
                         </span>
                         <input
@@ -881,7 +942,7 @@ export default function OrderForm({ onSubmitSuccess }) {
                           value={calculatedPendingAmount ? formatAmountDisplay(calculatedPendingAmount) : '0'}
                           readOnly
                           disabled
-                          className="w-full bg-transparent text-black px-3.5 py-2.5 sm:px-4 sm:py-3.5 text-sm sm:text-base focus:outline-none border-none font-extrabold cursor-not-allowed"
+                          className={`${innerInputClass} cursor-not-allowed`}
                         />
                       </div>
                     </div>
@@ -891,28 +952,28 @@ export default function OrderForm({ onSubmitSuccess }) {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Gemstone Dropdown */}
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D10000] font-mulish">
+                      <label className={labelClass}>
                         Gemstone
                       </label>
                       <select
                         value={gemstone}
                         onChange={(e) => setGemstone(e.target.value)}
                         onBlur={() => setGemstoneTouched(true)}
-                        className="w-full bg-white border border-[#E5DFC2] text-black rounded-xl px-3 py-2.5 sm:px-4 sm:py-3.5 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-[#D10000] transition-all cursor-pointer font-bold"
+                        className={`${inputClass} cursor-pointer`}
                       >
-                        <option value="" disabled>Select Gemstone</option>
-                        <option value="Ruby">Ruby</option>
-                        <option value="Mukta">Mukta</option>
-                        <option value="Prabal">Prabal</option>
-                        <option value="Panna">Panna</option>
-                        <option value="Pukhraj">Pukhraj</option>
-                        <option value="Opal">Opal</option>
-                        <option value="Neelam">Neelam</option>
-                        <option value="Gomed">Gomed</option>
-                        <option value="Cat's Eye">Cat's Eye</option>
+                        <option value="" disabled className={optionClass}>Select Gemstone</option>
+                        <option value="Ruby" className={optionClass}>Ruby</option>
+                        <option value="Mukta" className={optionClass}>Mukta</option>
+                        <option value="Prabal" className={optionClass}>Prabal</option>
+                        <option value="Panna" className={optionClass}>Panna</option>
+                        <option value="Pukhraj" className={optionClass}>Pukhraj</option>
+                        <option value="Opal" className={optionClass}>Opal</option>
+                        <option value="Neelam" className={optionClass}>Neelam</option>
+                        <option value="Gomed" className={optionClass}>Gomed</option>
+                        <option value="Cat's Eye" className={optionClass}>Cat's Eye</option>
                       </select>
                       {gemstoneError && (
-                        <div className="flex items-center gap-1 text-[#D10000] text-[10px] font-bold font-mulish mt-0.5">
+                        <div className={errorClass}>
                           <AlertCircle size={12} />
                           <span>{gemstoneError}</span>
                         </div>
@@ -921,24 +982,24 @@ export default function OrderForm({ onSubmitSuccess }) {
 
                     {/* Size Input */}
                     <div className="flex flex-col gap-1.5">
-                      <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D10000] font-mulish">
+                      <label className={labelClass}>
                         Size (mm)
                       </label>
-                      <div className="flex rounded-xl bg-white border border-[#E5DFC2] focus-within:ring-2 focus-within:ring-[#D10000] transition-all overflow-hidden">
+                      <div className={inputGroupClass}>
                         <input
                           type="text"
                           placeholder="00.00"
                           value={size}
                           onChange={handleSizeChange}
                           onBlur={handleSizeBlur}
-                          className="w-full bg-transparent text-black px-3.5 py-2.5 sm:px-4 sm:py-3.5 text-sm sm:text-base focus:outline-none border-none font-extrabold"
+                          className={innerInputClass}
                         />
-                        <span className="bg-[#E5DFC2]/50 border-l border-[#E5DFC2] text-[#555555] px-3 py-2.5 sm:px-3.5 sm:py-3.5 text-sm sm:text-base font-extrabold select-none flex items-center justify-center font-mulish">
+                        <span className={addonRightClass}>
                           mm
                         </span>
                       </div>
                       {sizeError && (
-                        <div className="flex items-center gap-1 text-[#D10000] text-[10px] font-bold font-mulish mt-0.5">
+                        <div className={errorClass}>
                           <AlertCircle size={12} />
                           <span>{sizeError}</span>
                         </div>
@@ -952,7 +1013,7 @@ export default function OrderForm({ onSubmitSuccess }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* First Name */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D10000] font-mulish">
+                  <label className={labelClass}>
                     First Name
                   </label>
                   <input
@@ -963,10 +1024,10 @@ export default function OrderForm({ onSubmitSuccess }) {
                     onBlur={() => setFirstNameTouched(true)}
                     onPaste={(e) => e.preventDefault()}
                     autoComplete="given-name"
-                    className="w-full bg-white border border-[#E5DFC2] text-black rounded-xl px-3 py-2.5 sm:px-4 sm:py-3.5 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-[#D10000] transition-all font-bold"
+                    className={inputClass}
                   />
                   {firstNameError && (
-                    <div className="flex items-center gap-1 text-[#D10000] text-[10px] font-bold font-mulish mt-0.5">
+                    <div className={errorClass}>
                       <AlertCircle size={12} />
                       <span>{firstNameError}</span>
                     </div>
@@ -975,7 +1036,7 @@ export default function OrderForm({ onSubmitSuccess }) {
 
                 {/* Last Name */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D10000] font-mulish">
+                  <label className={labelClass}>
                     Last Name
                   </label>
                   <input
@@ -986,10 +1047,10 @@ export default function OrderForm({ onSubmitSuccess }) {
                     onBlur={() => setLastNameTouched(true)}
                     onPaste={(e) => e.preventDefault()}
                     autoComplete="family-name"
-                    className="w-full bg-white border border-[#E5DFC2] text-black rounded-xl px-3 py-2.5 sm:px-4 sm:py-3.5 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-[#D10000] transition-all font-bold"
+                    className={inputClass}
                   />
                   {lastNameError && (
-                    <div className="flex items-center gap-1 text-[#D10000] text-[10px] font-bold font-mulish mt-0.5">
+                    <div className={errorClass}>
                       <AlertCircle size={12} />
                       <span>{lastNameError}</span>
                     </div>
@@ -999,11 +1060,11 @@ export default function OrderForm({ onSubmitSuccess }) {
 
               {/* Mobile Number */}
               <div className="flex flex-col gap-1.5">
-                <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D10000] font-mulish">
+                <label className={labelClass}>
                   Mobile No.
                 </label>
-                <div className="flex rounded-xl bg-white border border-[#E5DFC2] focus-within:ring-2 focus-within:ring-[#D10000] transition-all overflow-hidden">
-                  <span className="bg-[#E5DFC2]/50 border-r border-[#E5DFC2] text-[#555555] px-3 py-2.5 sm:px-3.5 sm:py-3.5 text-sm sm:text-base font-extrabold select-none flex items-center justify-center font-mulish">
+                <div className={inputGroupClass}>
+                  <span className={addonLeftClass}>
                     +91
                   </span>
                   <input
@@ -1012,11 +1073,11 @@ export default function OrderForm({ onSubmitSuccess }) {
                     value={mobile}
                     onChange={handleMobileChange}
                     onBlur={() => setMobileTouched(true)}
-                    className="w-full bg-transparent text-black px-3.5 py-2.5 sm:px-4 sm:py-3.5 text-sm sm:text-base focus:outline-none border-none font-extrabold"
+                    className={innerInputClass}
                   />
                 </div>
                 {mobileError && (
-                  <div className="flex items-center gap-1 text-[#D10000] text-[10px] font-bold font-mulish mt-0.5">
+                  <div className={errorClass}>
                     <AlertCircle size={12} />
                     <span>{mobileError}</span>
                   </div>
@@ -1026,10 +1087,10 @@ export default function OrderForm({ onSubmitSuccess }) {
               {/* Address (Max 500 chars) */}
               <div className="flex flex-col gap-1.5">
                 <div className="flex justify-between items-center">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D10000] font-mulish">
+                  <label className={labelClass}>
                     Address
                   </label>
-                  <span className="text-[9px] font-bold text-gray-400">
+                  <span className={`text-[9px] font-bold ${isDarkMode ? 'text-gray-400' : 'text-gray-400'}`}>
                     {streetAddress.length}/500
                   </span>
                 </div>
@@ -1040,10 +1101,10 @@ export default function OrderForm({ onSubmitSuccess }) {
                   onBlur={() => setStreetAddressTouched(true)}
                   rows={2}
                   maxLength={500}
-                  className="w-full bg-white border border-[#E5DFC2] text-black rounded-xl px-3 py-2.5 sm:px-4 sm:py-3.5 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-[#D10000] transition-all resize-none leading-relaxed font-bold"
+                  className={`${inputClass} resize-none leading-relaxed`}
                 />
                 {streetAddressError && (
-                  <div className="flex items-center gap-1 text-[#D10000] text-[10px] font-bold font-mulish mt-0.5">
+                  <div className={errorClass}>
                     <AlertCircle size={12} />
                     <span>{streetAddressError}</span>
                   </div>
@@ -1054,7 +1115,7 @@ export default function OrderForm({ onSubmitSuccess }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* State Dropdown */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D10000] font-mulish">
+                  <label className={labelClass}>
                     State
                   </label>
                   <select
@@ -1066,15 +1127,15 @@ export default function OrderForm({ onSubmitSuccess }) {
                       setDistrictTouched(false);
                     }}
                     onBlur={() => setStateTouched(true)}
-                    className="w-full bg-white border border-[#E5DFC2] text-black rounded-xl px-3 py-2.5 sm:px-4 sm:py-3.5 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-[#D10000] transition-all cursor-pointer font-bold"
+                    className={`${inputClass} cursor-pointer`}
                   >
-                    <option value="">Select State</option>
+                    <option value="" className={optionClass}>Select State</option>
                     {indianStatesAndUTs.map((s) => (
-                      <option key={s} value={s}>{s}</option>
+                      <option key={s} value={s} className={optionClass}>{s}</option>
                     ))}
                   </select>
                   {stateError && (
-                    <div className="flex items-center gap-1 text-[#D10000] text-[10px] font-bold font-mulish mt-0.5">
+                    <div className={errorClass}>
                       <AlertCircle size={12} />
                       <span>{stateError}</span>
                     </div>
@@ -1083,7 +1144,7 @@ export default function OrderForm({ onSubmitSuccess }) {
 
                 {/* District Dropdown */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D10000] font-mulish">
+                  <label className={labelClass}>
                     District
                   </label>
                   <select
@@ -1091,15 +1152,15 @@ export default function OrderForm({ onSubmitSuccess }) {
                     onChange={(e) => setDistrict(e.target.value)}
                     onBlur={() => setDistrictTouched(true)}
                     disabled={!state}
-                    className={`w-full bg-white border border-[#E5DFC2] text-black rounded-xl px-3 py-2.5 sm:px-4 sm:py-3.5 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-[#D10000] transition-all font-bold ${!state ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
+                    className={`${inputClass} ${!state ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'}`}
                   >
-                    <option value="">Select District</option>
+                    <option value="" className={optionClass}>Select District</option>
                     {districtsList.map((d) => (
-                      <option key={d} value={d}>{d}</option>
+                      <option key={d} value={d} className={optionClass}>{d}</option>
                     ))}
                   </select>
                   {districtError && (
-                    <div className="flex items-center gap-1 text-[#D10000] text-[10px] font-bold font-mulish mt-0.5">
+                    <div className={errorClass}>
                       <AlertCircle size={12} />
                       <span>{districtError}</span>
                     </div>
@@ -1112,11 +1173,11 @@ export default function OrderForm({ onSubmitSuccess }) {
                 {/* PIN Code with Autocomplete suggestions */}
                 <div className="flex flex-col gap-1.5 relative">
                   <div className="flex justify-between items-center">
-                    <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D10000] font-mulish">
+                    <label className={labelClass}>
                       PIN Code
                     </label>
                     {isSearchingPincode && (
-                      <Loader2 className="w-3 h-3 animate-spin text-[#D10000]" />
+                      <Loader2 className={`w-3 h-3 animate-spin ${isDarkMode ? 'text-[#f0fe4f]' : 'text-[#D10000]'}`} />
                     )}
                   </div>
                   <input
@@ -1130,10 +1191,10 @@ export default function OrderForm({ onSubmitSuccess }) {
                       setTimeout(() => setPincodeSuggestions([]), 200);
                       setPincodeTouched(true);
                     }}
-                    className="w-full bg-white border border-[#E5DFC2] text-black rounded-xl px-3 py-2.5 sm:px-4 sm:py-3.5 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-[#D10000] transition-all font-bold"
+                    className={inputClass}
                   />
                   {pincodeError && (
-                    <div className="flex items-center gap-1 text-[#D10000] text-[10px] font-bold font-mulish mt-0.5">
+                    <div className={errorClass}>
                       <AlertCircle size={12} />
                       <span>{pincodeError}</span>
                     </div>
@@ -1141,7 +1202,13 @@ export default function OrderForm({ onSubmitSuccess }) {
 
                   {/* Realtime Autocomplete Suggestion Dropdown */}
                   {pincodeSuggestions.length > 0 && (
-                    <div className="absolute z-50 left-0 right-0 top-full mt-2 border border-[#E5DFC2] rounded-xl overflow-hidden shadow-2xl bg-white max-h-48 overflow-y-auto">
+                    <div
+                      className={`absolute z-50 left-0 right-0 top-full mt-2 border rounded-xl overflow-hidden shadow-2xl max-h-48 overflow-y-auto ${
+                        isDarkMode
+                          ? 'border-[#f0fe4f]/30 bg-[#0F0F0F]'
+                          : 'border-[#E5DFC2] bg-white'
+                      }`}
+                    >
                       {pincodeSuggestions.map((s, idx) => (
                         <button
                           key={idx}
@@ -1151,10 +1218,14 @@ export default function OrderForm({ onSubmitSuccess }) {
                             e.preventDefault();
                             handlePincodeSelect(s);
                           }}
-                          className="w-full text-left px-4 py-3 text-xs font-semibold transition-all border-b border-[#E5DFC2]/50 last:border-0 text-black hover:bg-[#D10000]/10 hover:text-[#D10000]"
+                          className={`w-full text-left px-4 py-3 text-xs font-semibold transition-all border-b last:border-0 ${
+                            isDarkMode
+                              ? 'border-white/10 text-white hover:bg-[#f0fe4f]/10 hover:text-[#f0fe4f]'
+                              : 'border-[#E5DFC2]/50 text-black hover:bg-[#D10000]/10 hover:text-[#D10000]'
+                          }`}
                         >
-                          <span className="font-extrabold text-[#D10000]">{s.pincode}</span>
-                          <span className="text-gray-500 font-medium"> - {s.office}, {s.district}, {s.state}</span>
+                          <span className={`font-extrabold ${isDarkMode ? 'text-[#f0fe4f]' : 'text-[#D10000]'}`}>{s.pincode}</span>
+                          <span className={`font-medium ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}> - {s.office}, {s.district}, {s.state}</span>
                         </button>
                       ))}
                     </div>
@@ -1163,7 +1234,7 @@ export default function OrderForm({ onSubmitSuccess }) {
 
                 {/* City/Town/Village Input (Read-only) */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D10000] font-mulish">
+                  <label className={labelClass}>
                     City/Town/Village
                   </label>
                   <input
@@ -1171,10 +1242,10 @@ export default function OrderForm({ onSubmitSuccess }) {
                     placeholder="City"
                     value={city}
                     readOnly
-                    className="w-full bg-white border border-[#E5DFC2] text-black rounded-xl px-3 py-2.5 sm:px-4 sm:py-3.5 text-sm sm:text-base font-bold cursor-not-allowed opacity-100 focus:outline-none"
+                    className={`${inputClass} cursor-not-allowed opacity-100`}
                   />
                   {cityError && (
-                    <div className="flex items-center gap-1 text-[#D10000] text-[10px] font-bold font-mulish mt-0.5">
+                    <div className={errorClass}>
                       <AlertCircle size={12} />
                       <span>{cityError}</span>
                     </div>
@@ -1183,23 +1254,23 @@ export default function OrderForm({ onSubmitSuccess }) {
 
                 {/* Country */}
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D10000] font-mulish">
+                  <label className={labelClass}>
                     Country
                   </label>
                   <select
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
-                    className="w-full bg-white border border-[#E5DFC2] text-black rounded-xl px-3 py-2.5 sm:px-4 sm:py-3.5 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-[#D10000] transition-all cursor-not-allowed font-bold"
+                    className={`${inputClass} cursor-not-allowed`}
                     disabled
                   >
-                    <option value="INDIA">INDIA</option>
+                    <option value="INDIA" className={optionClass}>INDIA</option>
                   </select>
                 </div>
               </div>
 
               {/* Enter Secret Code (Manual OTP) */}
               <div className="flex flex-col gap-1.5 mt-2">
-                <label className="text-[10px] font-black uppercase tracking-[0.2em] text-[#D10000] font-mulish">
+                <label className={labelClass}>
                   Enter Secret Code
                 </label>
                 <div className="relative w-full">
@@ -1208,12 +1279,14 @@ export default function OrderForm({ onSubmitSuccess }) {
                     placeholder="Enter secret code to enable payment"
                     value={secretCode}
                     onChange={(e) => setSecretCode(e.target.value)}
-                    className="w-full bg-white border border-[#E5DFC2] text-black rounded-xl pl-3 pr-10 py-2.5 sm:pl-4 sm:pr-12 sm:py-3.5 text-sm sm:text-base font-bold focus:outline-none focus:ring-2 focus:ring-[#D10000] transition-all"
+                    className={`${inputClass} pr-10 sm:pr-12`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowSecretCode(!showSecretCode)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-black focus:outline-none transition-colors"
+                    className={`absolute right-3 top-1/2 -translate-y-1/2 focus:outline-none transition-colors ${
+                      isDarkMode ? 'text-gray-400 hover:text-[#f0fe4f]' : 'text-gray-500 hover:text-black'
+                    }`}
                   >
                     {showSecretCode ? (
                       <EyeOff className="w-4 h-4 sm:w-5 h-5" />
@@ -1228,26 +1301,30 @@ export default function OrderForm({ onSubmitSuccess }) {
               <div className="flex items-start gap-3 mt-2">
                 <div
                   onClick={() => setConsent(!consent)}
-                  className={`custom-checkbox mt-1 shrink-0 ${consent ? 'checked' : ''}`}
+                  className={`custom-checkbox mt-1 shrink-0 ${consent ? 'checked' : ''} ${isDarkMode ? 'custom-checkbox-dark' : ''}`}
                   role="checkbox"
                   aria-checked={consent}
                   tabIndex={0}
                   onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); setConsent(!consent); } }}
                 >
                   {consent && (
-                    <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-none stroke-white" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+                    <svg viewBox="0 0 24 24" className={`w-3.5 h-3.5 fill-none ${isDarkMode ? 'stroke-black' : 'stroke-white'}`} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
                       <polyline points="20 6 9 17 4 12" />
                     </svg>
                   )}
                 </div>
-                <label className="text-xs text-[#555555] leading-relaxed cursor-pointer select-none text-justify">
-                  I hereby agree to the <a href="#terms" onClick={(e) => { e.preventDefault(); setIsTermsModalOpen(true); }} className="text-[#D10000] font-extrabold underline hover:opacity-80 transition-opacity">Terms and Conditions</a> of Astrofied. I confirm that I am purchasing this gemstone strictly based on my own informed decision and the recommendation provided by my consulting astrologer, and that no one has influenced, pressured, or obligated me to make this purchase.
+                <label className={`text-xs leading-relaxed cursor-pointer select-none text-justify ${isDarkMode ? 'text-gray-300' : 'text-[#555555]'}`}>
+                  I hereby agree to the <a href="#terms" onClick={(e) => { e.preventDefault(); setIsTermsModalOpen(true); }} className={`font-extrabold underline hover:opacity-80 transition-opacity ${isDarkMode ? 'text-[#f0fe4f]' : 'text-[#D10000]'}`}>Terms and Conditions</a> of Astrofied. I confirm that I am purchasing this gemstone strictly based on my own informed decision and the recommendation provided by my consulting astrologer, and that no one has influenced, pressured, or obligated me to make this purchase.
                 </label>
               </div>
 
               {/* Submission error */}
               {submitError && (
-                <div className="p-4 rounded-xl bg-[#D10000]/5 border border-[#D10000]/20 text-[#D10000] text-sm flex items-start gap-3 mt-2 leading-relaxed font-semibold">
+                <div className={`p-4 rounded-xl border text-sm flex items-start gap-3 mt-2 leading-relaxed font-semibold ${
+                  isDarkMode
+                    ? 'bg-red-500/10 border-red-500/30 text-red-400'
+                    : 'bg-[#D10000]/5 border-[#D10000]/20 text-[#D10000]'
+                }`}>
                   <AlertCircle size={20} className="shrink-0 mt-0.5" />
                   <span>{submitError}</span>
                 </div>
@@ -1310,6 +1387,15 @@ export default function OrderForm({ onSubmitSuccess }) {
         .custom-checkbox:focus-visible {
           outline: 2px solid var(--brand-red);
           outline-offset: 2px;
+        }
+        .custom-checkbox-dark {
+          border-color: var(--darkmode-yellow);
+        }
+        .custom-checkbox-dark.checked {
+          background-color: var(--darkmode-yellow);
+        }
+        .custom-checkbox-dark:focus-visible {
+          outline-color: var(--darkmode-yellow);
         }
       `}</style>
     </section>

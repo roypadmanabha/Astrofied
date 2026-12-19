@@ -387,6 +387,17 @@ export default defineConfig({
   server: {
     port: 5174,
   },
+  build: {
+    sourcemap: false,
+    assetsInlineLimit: 24576,
+    rollupOptions: {
+      output: {
+        entryFileNames: 'm/[hash].js',
+        chunkFileNames: 'm/[hash].js',
+        assetFileNames: 'm/[hash][extname]',
+      },
+    },
+  },
   // Relative base path ensures compatibility across all hosting platforms (Netlify, GH Pages, etc.)
   base: './',
 })

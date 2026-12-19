@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, Download, X, Mail, Check, AlertTriangle } from 'lucide-react';
 import { jsPDF } from 'jspdf';
 import emailjs from '@emailjs/browser';
+import { useTheme } from '../context/ThemeContext';
 import logo from '../assets/logo.webp';
 
 const TERMS_TEXT =
@@ -56,6 +57,7 @@ const formatCurrency = (val) => {
 };
 
 export default function OfflineReceiptModal({ isOpen, onClose, orderInfo, onDownloadComplete }) {
+  const { isDarkMode } = useTheme();
   const [downloaded, setDownloaded] = useState(false);
   const [emailSent, setEmailSent] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -345,6 +347,11 @@ export default function OfflineReceiptModal({ isOpen, onClose, orderInfo, onDown
     }
   };
 
+  const rowBorderClass = isDarkMode ? 'border-white/10' : 'border-black/5';
+  const labelClass = isDarkMode ? 'text-gray-400 font-medium' : 'text-[#666666] font-medium';
+  const valueClass = isDarkMode ? 'font-bold text-white' : 'font-bold text-black';
+  const accentClass = isDarkMode ? 'text-[#f0fe4f]' : 'text-[#D10000]';
+
   return (
     <AnimatePresence>
       <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
@@ -353,77 +360,91 @@ export default function OfflineReceiptModal({ isOpen, onClose, orderInfo, onDown
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className="relative w-full max-w-lg bg-[#FAF9F6] border border-[#E5DFC2] rounded-3xl p-5 sm:p-7 shadow-2xl overflow-y-auto max-h-[92vh] font-mulish text-black"
+          className={`relative w-full max-w-lg border rounded-3xl p-5 sm:p-7 shadow-2xl overflow-y-auto max-h-[92vh] font-mulish ${
+            isDarkMode
+              ? 'bg-[#0B0B0B] border-[#f0fe4f]/30 text-white'
+              : 'bg-[#FAF9F6] border-[#E5DFC2] text-black'
+          }`}
         >
           {/* Close Button */}
           <button
             type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 p-2 text-gray-400 hover:text-black rounded-full hover:bg-black/5 transition-all"
+            className={`absolute top-4 right-4 p-2 rounded-full transition-all cursor-pointer ${
+              isDarkMode
+                ? 'text-gray-400 hover:text-[#f0fe4f] hover:bg-white/10'
+                : 'text-gray-400 hover:text-black hover:bg-black/5'
+            }`}
           >
             <X className="w-5 h-5" />
           </button>
 
           {/* Header */}
           <div className="flex flex-col items-center text-center gap-2 mb-5">
-            <div className="w-12 h-12 rounded-full bg-[#D10000]/10 flex items-center justify-center text-[#D10000]">
+            <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+              isDarkMode ? 'bg-[#f0fe4f]/15 text-[#f0fe4f]' : 'bg-[#D10000]/10 text-[#D10000]'
+            }`}>
               <CheckCircle2 className="w-7 h-7" />
             </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-black font-mulish">
+            <h3 className={`text-xl sm:text-2xl font-bold font-mulish ${isDarkMode ? 'text-white' : 'text-black'}`}>
               Offline Order Confirmation
             </h3>
-            <p className="text-xs sm:text-sm text-[#555555]">
+            <p className={`text-xs sm:text-sm ${isDarkMode ? 'text-gray-400' : 'text-[#555555]'}`}>
               Explicitly registered for offline or cash purchase of remedies & gemstones.
             </p>
           </div>
 
           {/* Details Card */}
-          <div className="bg-[#f5f5dd] border border-[#E5DFC2] rounded-2xl p-4 space-y-2 mb-4 text-xs sm:text-sm">
-            <div className="flex justify-between border-b border-black/5 pb-1.5">
-              <span className="text-[#666666] font-medium">Customer:</span>
-              <span className="font-bold text-black">{orderInfo.name}</span>
+          <div className={`border rounded-2xl p-4 space-y-2 mb-4 text-xs sm:text-sm ${
+            isDarkMode ? 'bg-white/5 border-[#f0fe4f]/20' : 'bg-[#f5f5dd] border-[#E5DFC2]'
+          }`}>
+            <div className={`flex justify-between border-b pb-1.5 ${rowBorderClass}`}>
+              <span className={labelClass}>Customer:</span>
+              <span className={valueClass}>{orderInfo.name}</span>
             </div>
-            <div className="flex justify-between border-b border-black/5 pb-1.5">
-              <span className="text-[#666666] font-medium">Mobile:</span>
-              <span className="font-bold text-black">+91 {orderInfo.mobile}</span>
+            <div className={`flex justify-between border-b pb-1.5 ${rowBorderClass}`}>
+              <span className={labelClass}>Mobile:</span>
+              <span className={valueClass}>+91 {orderInfo.mobile}</span>
             </div>
             {orderInfo.paymentType && (
-              <div className="flex justify-between border-b border-black/5 pb-1.5">
-                <span className="text-[#666666] font-medium">Payment Type:</span>
-                <span className="font-bold text-[#D10000]">{orderInfo.paymentType}</span>
+              <div className={`flex justify-between border-b pb-1.5 ${rowBorderClass}`}>
+                <span className={labelClass}>Payment Type:</span>
+                <span className={`font-bold ${accentClass}`}>{orderInfo.paymentType}</span>
               </div>
             )}
             {orderInfo.gemstone && (
-              <div className="flex justify-between border-b border-black/5 pb-1.5">
-                <span className="text-[#666666] font-medium">Gemstone:</span>
-                <span className="font-bold text-black">{orderInfo.gemstone} {orderInfo.size ? `(${orderInfo.size} mm)` : ''}</span>
+              <div className={`flex justify-between border-b pb-1.5 ${rowBorderClass}`}>
+                <span className={labelClass}>Gemstone:</span>
+                <span className={valueClass}>{orderInfo.gemstone} {orderInfo.size ? `(${orderInfo.size} mm)` : ''}</span>
               </div>
             )}
             {orderInfo.totalAmount && parseFloat(orderInfo.totalAmount) > 0 && (
-              <div className="flex justify-between border-b border-black/5 pb-1.5">
-                <span className="text-[#666666] font-medium">Total Order Value:</span>
-                <span className="font-bold text-black">₹{formatCurrency(orderInfo.totalAmount)}</span>
+              <div className={`flex justify-between border-b pb-1.5 ${rowBorderClass}`}>
+                <span className={labelClass}>Total Order Value:</span>
+                <span className={valueClass}>₹{formatCurrency(orderInfo.totalAmount)}</span>
               </div>
             )}
             {orderInfo.advanceAmount && parseFloat(orderInfo.advanceAmount) > 0 && (
-              <div className="flex justify-between border-b border-black/5 pb-1.5">
-                <span className="text-[#666666] font-medium">Advance Amount (50%):</span>
-                <span className="font-bold text-[#D10000]">₹{formatCurrency(orderInfo.advanceAmount)}</span>
+              <div className={`flex justify-between border-b pb-1.5 ${rowBorderClass}`}>
+                <span className={labelClass}>Advance Amount (50%):</span>
+                <span className={`font-bold ${accentClass}`}>₹{formatCurrency(orderInfo.advanceAmount)}</span>
               </div>
             )}
             {orderInfo.pendingAmount && parseFloat(orderInfo.pendingAmount) > 0 && (
-              <div className="flex justify-between border-b border-black/5 pb-1.5">
-                <span className="text-[#666666] font-medium">Pending Amount (50%):</span>
-                <span className="font-bold text-black">₹{formatCurrency(orderInfo.pendingAmount)}</span>
+              <div className={`flex justify-between border-b pb-1.5 ${rowBorderClass}`}>
+                <span className={labelClass}>Pending Amount (50%):</span>
+                <span className={valueClass}>₹{formatCurrency(orderInfo.pendingAmount)}</span>
               </div>
             )}
-            <div className="flex justify-between border-b border-black/5 pb-1.5">
-              <span className="text-[#666666] font-medium">Transaction Ref:</span>
-              <span className="font-mono text-[11px] font-bold text-gray-700">{orderInfo.transactionRef}</span>
+            <div className={`flex justify-between border-b pb-1.5 ${rowBorderClass}`}>
+              <span className={labelClass}>Transaction Ref:</span>
+              <span className={`font-mono text-[11px] font-bold ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>{orderInfo.transactionRef}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#666666] font-medium">Mode:</span>
-              <span className="font-bold text-[#D10000] uppercase text-[10px] tracking-wider bg-[#D10000]/10 px-2 py-0.5 rounded">
+              <span className={labelClass}>Mode:</span>
+              <span className={`font-bold uppercase text-[10px] tracking-wider px-2 py-0.5 rounded ${
+                isDarkMode ? 'text-[#f0fe4f] bg-[#f0fe4f]/15' : 'text-[#D10000] bg-[#D10000]/10'
+              }`}>
                 Cash / Offline
               </span>
             </div>
@@ -434,7 +455,11 @@ export default function OfflineReceiptModal({ isOpen, onClose, orderInfo, onDown
             <button
               onClick={handleDownloadReceipt}
               disabled={isProcessing || downloaded}
-              className="w-full py-3.5 px-6 bg-[#D10000] hover:bg-[#D61E00] active:scale-98 text-white rounded-2xl font-bold text-xs sm:text-sm tracking-wider uppercase flex items-center justify-center gap-2 shadow-lg transition-all disabled:opacity-50"
+              className={`w-full py-3.5 px-6 active:scale-98 rounded-2xl font-bold text-xs sm:text-sm tracking-wider uppercase flex items-center justify-center gap-2 shadow-lg transition-all disabled:opacity-50 cursor-pointer ${
+                isDarkMode
+                  ? 'bg-white text-black hover:bg-[#f0fe4f]'
+                  : 'bg-[#D10000] hover:bg-[#D61E00] text-white'
+              }`}
             >
               {isProcessing ? (
                 <span>Downloading Receipt...</span>
@@ -453,7 +478,9 @@ export default function OfflineReceiptModal({ isOpen, onClose, orderInfo, onDown
 
             <button
               onClick={onClose}
-              className="w-full py-2 text-xs font-bold text-gray-600 hover:text-black transition-colors"
+              className={`w-full py-2 text-xs font-bold transition-colors cursor-pointer ${
+                isDarkMode ? 'text-gray-400 hover:text-white' : 'text-gray-600 hover:text-black'
+              }`}
             >
               Close Window
             </button>

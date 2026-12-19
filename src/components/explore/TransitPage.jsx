@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import ExploreHeader from './ExploreHeader';
+import ProtectedCanvasImage from '../ProtectedCanvasImage';
 import { 
   transitCategoriesConfig, 
   getTransitsForCategory,
@@ -165,7 +166,7 @@ export default function TransitPage({ onBackToHome, onBackToExplore }) {
                           }`}
                         />
 
-                        <img
+                        <ProtectedCanvasImage
                           src={cardImg}
                           alt={cat.name}
                           className={`max-h-20 sm:max-h-28 md:max-h-36 lg:max-h-40 max-w-full object-contain group-hover:scale-110 transition-transform duration-500 ease-out z-0 ${
@@ -345,7 +346,7 @@ export default function TransitPage({ onBackToHome, onBackToExplore }) {
                   <div className={`w-14 h-14 rounded-2xl overflow-hidden shrink-0 border border-black/10 dark:border-white/10 shadow-md flex items-center justify-center p-1.5 ${
                     isDarkMode ? 'bg-[#0f131c]' : 'bg-[#f5f5dd]'
                   }`}>
-                    <img
+                    <ProtectedCanvasImage
                       src={categoryImages[activeCategory?.imageKey] || sunImg}
                       alt={activeCategory?.name}
                       className="w-full h-full object-contain drop-shadow-md"

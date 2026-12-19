@@ -11,5 +11,16 @@ export default defineConfig({
   server: {
     port: 5003
   },
+  build: {
+    sourcemap: false,
+    assetsInlineLimit: 24576,
+    rollupOptions: {
+      output: {
+        entryFileNames: 'm/[hash].js',
+        chunkFileNames: 'm/[hash].js',
+        assetFileNames: 'm/[hash][extname]',
+      },
+    },
+  },
   base: './'
 })

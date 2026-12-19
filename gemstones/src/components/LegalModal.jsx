@@ -1,9 +1,13 @@
 import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 import logo from '../assets/logo.webp';
+import ProtectedCanvasImage from './ProtectedCanvasImage';
 
 const LegalModal = ({ isOpen, onClose, title, content }) => {
+  const { isDarkMode } = useTheme();
+
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -33,23 +37,31 @@ const LegalModal = ({ isOpen, onClose, title, content }) => {
             initial={{ scale: 0.9, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.9, opacity: 0, y: 20 }}
-            className="relative w-[92vw] sm:w-[90vw] md:w-full md:max-w-2xl rounded-2xl sm:rounded-[2.5rem] shadow-2xl border overflow-hidden flex flex-col bg-[#FCF9F2] border-[#ffd700]/30 text-[#0A1931]"
+            className={`relative w-[92vw] sm:w-[90vw] md:w-full md:max-w-2xl rounded-2xl sm:rounded-[2.5rem] shadow-2xl border overflow-hidden flex flex-col ${
+              isDarkMode
+                ? 'bg-black border-[#f0fe4f]/30 text-white'
+                : 'bg-[#FCF9F2] border-[#ffd700]/30 text-[#0A1931]'
+            }`}
             style={{ maxHeight: '85vh' }}
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-4 sm:p-6 md:p-8 border-b border-[#0A1931]/10">
+            <div className={`flex items-center justify-between p-4 sm:p-6 md:p-8 border-b ${isDarkMode ? 'border-white/10' : 'border-[#0A1931]/10'}`}>
               <div className="flex items-center gap-2 sm:gap-4">
-                <img
+                <ProtectedCanvasImage
                   src={logo}
                   alt="Astrofied"
                   className="w-8 h-8 sm:w-10 sm:h-10 object-contain"
-                  style={{ mixBlendMode: 'multiply' }}
+                  style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply' }}
                 />
                 <h2 className="text-base sm:text-xl md:text-2xl font-bold font-mulish leading-tight">{title}</h2>
               </div>
               <button
                 onClick={onClose}
-                className="p-1.5 sm:p-2 rounded-full transition-all hover:bg-[#0A1931]/10 text-[#D10000] cursor-pointer"
+                className={`p-1.5 sm:p-2 rounded-full transition-all cursor-pointer ${
+                  isDarkMode
+                    ? 'hover:bg-white/10 text-[#f0fe4f]'
+                    : 'hover:bg-[#0A1931]/10 text-[#D10000]'
+                }`}
               >
                 <X className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
@@ -67,7 +79,11 @@ const LegalModal = ({ isOpen, onClose, title, content }) => {
             </div>
 
             {/* Footer / Fade effect */}
-            <div className="h-6 pointer-events-none absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#FCF9F2] to-transparent" />
+            <div
+              className={`h-6 pointer-events-none absolute bottom-0 left-0 right-0 bg-gradient-to-t ${
+                isDarkMode ? 'from-black to-transparent' : 'from-[#FCF9F2] to-transparent'
+              }`}
+            />
           </motion.div>
         </div>
       )}

@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Clock, Sparkles, X, Settings, Radio, Share2,
 import { useTheme } from '../context/ThemeContext';
 import { getNewsfiedPosts, subscribeToNewsfied, getInitialPostsSync, getNewsfiedImageUrl } from '../lib/newsfiedStorage';
 import defaultNewsImg from '../assets/newsfied-default.webp';
+import ProtectedCanvasImage from './ProtectedCanvasImage';
 import RichContent, { stripRichFormatting } from '../lib/renderRichContent';
 
 export default function Newsfied({ onOpenAdmin }) {
@@ -344,13 +345,10 @@ export default function Newsfied({ onOpenAdmin }) {
                     <div className={`w-full aspect-square rounded-[16px] sm:rounded-[18px] overflow-hidden relative shadow-inner bg-black/10 select-none border ${
                       isDarkMode ? 'border-white' : 'border-[#FF0000]'
                     }`}>
-                      <img
+                      <ProtectedCanvasImage
                         src={getNewsfiedImageUrl(post.image) || defaultNewsImg}
+                        fallbackSrc={defaultNewsImg}
                         alt={post.title}
-                        onError={(e) => {
-                          e.currentTarget.onerror = null;
-                          e.currentTarget.src = defaultNewsImg;
-                        }}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         loading="lazy"
                         decoding="async"

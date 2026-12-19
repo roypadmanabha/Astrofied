@@ -1,9 +1,11 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --color-parchment: #f5f5dd;
   --color-brand-red: #D10000;
   --color-gold: #ffd700;
+  --color-darkmode-yellow: #f0fe4f;
   --color-obsidian: #0A0A0A;
   
   --font-nunito: "Nunito", sans-serif;
@@ -14,6 +16,7 @@
   --parchment: #f5f5dd;
   --brand-red: #D10000;
   --gold: #ffd700;
+  --darkmode-yellow: #f0fe4f;
   --text-black: #0A0A0A;
   --text-gray: #555555;
   --font-nunito: "Nunito", sans-serif;
@@ -59,6 +62,17 @@ body {
   padding: 0;
   min-width: 320px;
   min-height: 100vh;
+  transition: background-color 0.5s ease, color 0.3s ease;
+}
+
+body.dark {
+  background: #000000;
+  color: #ffffff;
+}
+
+body.light {
+  background-color: var(--parchment);
+  color: var(--text-black);
 }
 
 h1, h2, h3, h4, h5, h6 {
@@ -66,7 +80,16 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-black);
 }
 
-/* Custom scrollbars (light mode only) */
+body.dark h1,
+body.dark h2,
+body.dark h3,
+body.dark h4,
+body.dark h5,
+body.dark h6 {
+  color: #ffffff;
+}
+
+/* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -76,6 +99,15 @@ h1, h2, h3, h4, h5, h6 {
 ::-webkit-scrollbar-thumb {
   background: var(--brand-red);
   border-radius: 4px;
+}
+
+body.dark ::-webkit-scrollbar-track,
+html.dark ::-webkit-scrollbar-track {
+  background: #050505;
+}
+body.dark ::-webkit-scrollbar-thumb,
+html.dark ::-webkit-scrollbar-thumb {
+  background: var(--darkmode-yellow);
 }
 
 /* Global utility classes to replicate original design structure */
@@ -105,11 +137,19 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--brand-red);
 }
 
+body.dark .section-header h2 span {
+  color: var(--darkmode-yellow);
+}
+
 .section-header p {
   color: var(--text-gray);
   font-size: 1rem;
   line-height: 1.6;
   font-family: var(--font-mulish);
+}
+
+body.dark .section-header p {
+  color: #d1d5db;
 }
 
 /* Rounded geometric sans styling matching buttons */
@@ -145,6 +185,23 @@ h1, h2, h3, h4, h5, h6 {
   box-shadow: none;
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+body.dark .btn-primary {
+  background: #ffffff;
+  color: #000000;
+  box-shadow: 0 4px 14px rgba(255, 255, 255, 0.12);
+}
+body.dark .btn-primary:hover:not(:disabled) {
+  background: var(--darkmode-yellow);
+  color: #000000;
+  opacity: 1;
+  box-shadow: 0 6px 20px rgba(240, 254, 79, 0.25);
+}
+body.dark .btn-primary:disabled {
+  background: rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.45);
+  box-shadow: none;
 }
 
 .btn-secondary {
@@ -284,6 +341,17 @@ img {
   transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
 }
 
+body.dark .trust-card {
+  background-color: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(240, 254, 79, 0.28);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.6),
+    0 4px 12px rgba(240, 254, 79, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
 /* Desktop sizing and hover behavior */
 @media (min-width: 640px) {
   .trust-card {
@@ -299,6 +367,13 @@ img {
       0 8px 18px rgba(201, 162, 39, 0.22),
       inset 0 3px 6px rgba(255, 255, 255, 0.95),
       inset 0 -3px 6px rgba(201, 162, 39, 0.12);
+  }
+  body.dark .trust-card:hover {
+    border-color: var(--darkmode-yellow);
+    box-shadow:
+      0 20px 35px rgba(0, 0, 0, 0.75),
+      0 8px 20px rgba(240, 254, 79, 0.18),
+      inset 0 1px 0 rgba(240, 254, 79, 0.18);
   }
 }
 
@@ -319,6 +394,12 @@ img {
       0 6px 14px rgba(201, 162, 39, 0.18),
       inset 0 3px 6px rgba(255, 255, 255, 0.95),
       inset 0 -3px 6px rgba(201, 162, 39, 0.1);
+  }
+  body.dark .shiny-3d-box:hover {
+    border-color: var(--darkmode-yellow);
+    box-shadow:
+      0 16px 30px rgba(0, 0, 0, 0.7),
+      0 6px 14px rgba(240, 254, 79, 0.15);
   }
 
   .shiny-shine-overlay {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { Loader2 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
@@ -9,13 +9,50 @@ const GEMSTONES_PAGE_URL = "/gemstones";
 export default function GemstoneRemediesTeaser() {
   const { isDarkMode } = useTheme();
   const [isRedirecting, setIsRedirecting] = useState(false);
+  const redirectTimeoutRef = useRef(null);
+
+  useEffect(() => {
+    const resetRedirectState = () => {
+      if (redirectTimeoutRef.current) {
+        clearTimeout(redirectTimeoutRef.current);
+        redirectTimeoutRef.current = null;
+      }
+      setIsRedirecting(false);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        resetRedirectState();
+      }
+    };
+
+    window.addEventListener('pageshow', resetRedirectState);
+    window.addEventListener('pagehide', resetRedirectState);
+    window.addEventListener('popstate', resetRedirectState);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      if (redirectTimeoutRef.current) {
+        clearTimeout(redirectTimeoutRef.current);
+      }
+      window.removeEventListener('pageshow', resetRedirectState);
+      window.removeEventListener('pagehide', resetRedirectState);
+      window.removeEventListener('popstate', resetRedirectState);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, []);
 
   const handleGemstoneRedirect = () => {
+    if (isRedirecting) return;
     setIsRedirecting(true);
-    setTimeout(() => {
+    if (redirectTimeoutRef.current) {
+      clearTimeout(redirectTimeoutRef.current);
+    }
+    redirectTimeoutRef.current = setTimeout(() => {
+      redirectTimeoutRef.current = null;
       const destination = typeof window !== 'undefined' && 
         (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-          ? 'http://localhost:5004'
+          ? 'http://localhost:5175'
           : typeof window !== 'undefined' && window.location.pathname.startsWith('/Astrofied')
               ? '/Astrofied/gemstones/'
               : '/gemstones/';

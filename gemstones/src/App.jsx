@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { CircleAlert } from 'lucide-react';
+import { ThemeProvider, useTheme } from './context/ThemeContext';
+import StarfieldBg from './components/StarfieldBg';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import GemstoneGrid from './components/GemstoneGrid';
@@ -9,7 +11,8 @@ import PaymentConfirmation from './components/PaymentConfirmation';
 import Footer from './components/Footer';
 import LegalModal from './components/LegalModal';
 
-function App() {
+function MainContent() {
+  const { isDarkMode } = useTheme();
   const [submittedOrder, setSubmittedOrder] = useState(null);
   const [legalModal, setLegalModal] = useState({ isOpen: false, title: '', content: '' });
   const [showToast, setShowToast] = useState(false);
@@ -40,16 +43,27 @@ function App() {
       e.preventDefault();
     };
 
-    // 3. Block copy and other shortcuts (Ctrl+C, Cmd+C, Ctrl+X, Ctrl+V, F12, Inspect, Save, Print, View Source)
+    // 3. Block copy and other shortcuts (Ctrl/Cmd+C/V/X/P/S/U, F12, and DevTools across Windows/Linux/macOS)
     const handleKeyDown = (e) => {
-      const key = e.key.toLowerCase();
+      const key = (e.key || '').toLowerCase();
+      const code = e.code || '';
+      const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
       const isCtrlOrMeta = e.ctrlKey || e.metaKey;
 
-      if (
-        (isCtrlOrMeta && ['c', 'v', 'x', 'p', 's', 'u'].includes(key)) ||
-        (isCtrlOrMeta && e.shiftKey && ['i', 'j', 'c'].includes(key)) ||
-        e.key === 'F12'
-      ) {
+      const isBlockedBasic =
+        isCtrlOrMeta &&
+        (['KeyC', 'KeyV', 'KeyX', 'KeyP', 'KeyS', 'KeyU'].includes(code) || ['c', 'v', 'x', 'p', 's', 'u'].includes(key));
+      const isShiftDevShortcut =
+        isCtrlOrMeta &&
+        e.shiftKey &&
+        (['KeyI', 'KeyJ', 'KeyC', 'KeyK'].includes(code) || ['i', 'j', 'c', 'k'].includes(key));
+      const isMacOptionDevShortcut =
+        isMac &&
+        e.metaKey &&
+        e.altKey &&
+        ['KeyI', 'KeyJ', 'KeyC', 'KeyK', 'KeyU'].includes(code);
+
+      if (e.key === 'F12' || isBlockedBasic || isShiftDevShortcut || isMacOptionDevShortcut) {
         e.preventDefault();
         triggerToast();
         return false;
@@ -188,7 +202,8 @@ If you have any questions regarding this Privacy Policy or how your data is hand
   };
 
   return (
-    <>
+    <div className={`min-h-screen relative transition-colors duration-500 ${isDarkMode ? 'dark text-white' : 'light text-[#0A0A0A]'}`}>
+      <StarfieldBg />
       <Navbar />
       <Hero />
       <GemstoneGrid />
@@ -228,7 +243,15 @@ If you have any questions regarding this Privacy Policy or how your data is hand
           </div>
         )}
       </AnimatePresence>
-    </>
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <ThemeProvider>
+      <MainContent />
+    </ThemeProvider>
   );
 }
 

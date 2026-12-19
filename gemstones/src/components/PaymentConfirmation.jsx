@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle, Clock, Download, Loader2 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { jsPDF } from 'jspdf';
+import { useTheme } from '../context/ThemeContext';
+import ProtectedCanvasImage from './ProtectedCanvasImage';
 import logo from '../assets/logo.webp';
 
 const SCRIPT_URL = import.meta.env.VITE_GOOGLE_SCRIPT_URL ||
@@ -33,6 +35,7 @@ const formatCurrency = (val) => {
 };
 
 export default function PaymentConfirmation({ orderInfo, onDone }) {
+  const { isDarkMode } = useTheme();
   const amount = '₹' + formatCurrency(orderInfo.amountToPay);
   const numericAmount = orderInfo.amountToPay || '0';
   const formattedAmount = parseFloat(numericAmount).toFixed(2);
@@ -390,8 +393,24 @@ export default function PaymentConfirmation({ orderInfo, onDone }) {
   };
   // ─── End PDF Generator ────────────────────────────────────────────────────
 
+  const cardClass = isDarkMode
+    ? 'bg-black/75 backdrop-blur-xl border-[#f0fe4f]/30 shadow-black/60 text-white'
+    : 'bg-[#f5f5dd] border-[#E5DFC2] shadow-black/[0.04]';
+  const summaryBoxClass = isDarkMode
+    ? 'bg-white/5 border-white/15 text-white'
+    : 'bg-white border-[#E5DFC2]';
+  const labelTextClass = isDarkMode ? 'text-gray-400' : 'text-[#5A5A5A]';
+  const valueTextClass = isDarkMode ? 'text-white' : 'text-black';
+  const accentTextClass = isDarkMode ? 'text-[#f0fe4f]' : 'text-[#D10000]';
+  const rowDividerClass = isDarkMode ? 'border-white/10' : 'border-[#E5DFC2]/30';
+
   return (
-    <section id="payment-confirmation" className="py-16 md:py-24 bg-white border-t border-[#E5DFC2] min-h-[80vh] flex items-center justify-center transition-colors duration-300">
+    <section
+      id="payment-confirmation"
+      className={`py-16 md:py-24 border-t min-h-[80vh] flex items-center justify-center transition-colors duration-500 ${
+        isDarkMode ? 'bg-transparent border-[#f0fe4f]/20' : 'bg-white border-[#E5DFC2]'
+      }`}
+    >
       <div className="w-full max-w-md mx-auto px-4 sm:px-6 py-6">
 
         <AnimatePresence mode="wait">
@@ -403,14 +422,14 @@ export default function PaymentConfirmation({ orderInfo, onDone }) {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
-              className="relative bg-[#f5f5dd] rounded-3xl border border-[#E5DFC2] p-10 shadow-xl text-center flex flex-col items-center gap-6"
+              className={`relative rounded-3xl border p-10 shadow-xl text-center flex flex-col items-center gap-6 ${cardClass}`}
             >
-              <div className="w-20 h-20 rounded-full bg-blue-50 flex items-center justify-center">
+              <div className={`w-20 h-20 rounded-full flex items-center justify-center ${isDarkMode ? 'bg-blue-500/15' : 'bg-blue-50'}`}>
                 <Loader2 size={44} className="text-blue-500 animate-spin" />
               </div>
               <div>
-                <h3 className="text-xl font-mulish font-black text-black">Verifying Payment…</h3>
-                <p className="text-sm text-[#5A5A5A] mt-2 font-mulish">Please wait a moment.</p>
+                <h3 className={`text-xl font-mulish font-black ${valueTextClass}`}>Verifying Payment…</h3>
+                <p className={`text-sm mt-2 font-mulish ${labelTextClass}`}>Please wait a moment.</p>
               </div>
             </motion.div>
           )}
@@ -423,64 +442,66 @@ export default function PaymentConfirmation({ orderInfo, onDone }) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.92 }}
               transition={{ duration: 0.45, ease: 'easeOut' }}
-              className="relative bg-[#f5f5dd] rounded-3xl border border-[#E5DFC2] p-6 sm:p-10 shadow-xl shadow-black/[0.04] text-center flex flex-col items-center gap-6"
+              className={`relative rounded-3xl border p-6 sm:p-10 shadow-xl text-center flex flex-col items-center gap-6 ${cardClass}`}
             >
               <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
-                <img src={logo} alt="Astrofied Logo" className="h-6 sm:h-8 w-auto object-contain select-none pointer-events-none" style={{ mixBlendMode: 'multiply' }} draggable={false} />
+                <ProtectedCanvasImage src={logo} alt="Astrofied Logo" className="h-6 sm:h-8 w-auto object-contain select-none pointer-events-none" style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply' }} />
               </div>
 
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.1 }}
-                className="w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 shadow-lg shadow-emerald-200"
+                className={`w-20 h-20 rounded-full flex items-center justify-center shadow-lg ${
+                  isDarkMode ? 'bg-emerald-500/20 text-emerald-400 shadow-emerald-900/30' : 'bg-emerald-100 text-emerald-600 shadow-emerald-200'
+                }`}
               >
                 <CheckCircle size={44} strokeWidth={2} />
               </motion.div>
 
               <div className="flex flex-col gap-1.5">
-                <h3 className="text-2xl font-mulish font-black text-black">Payment Successful!</h3>
-                <p className="text-sm text-[#5A5A5A] leading-relaxed max-w-xs mx-auto font-mulish">
-                  Thank you, <strong className="text-black">{orderInfo.name}</strong>. Your payment of <strong className="text-[#D10000]">{amount}</strong> has been received. Our team will contact you shortly.
+                <h3 className={`text-2xl font-mulish font-black ${valueTextClass}`}>Payment Successful!</h3>
+                <p className={`text-sm leading-relaxed max-w-xs mx-auto font-mulish ${labelTextClass}`}>
+                  Thank you, <strong className={valueTextClass}>{orderInfo.name}</strong>. Your payment of <strong className={accentTextClass}>{amount}</strong> has been received. Our team will contact you shortly.
                 </p>
               </div>
 
               {/* Summary card */}
-              <div className="w-full bg-white rounded-2xl p-4 border border-[#E5DFC2] text-left text-xs flex flex-col gap-2.5 font-mulish">
+              <div className={`w-full rounded-2xl p-4 border text-left text-xs flex flex-col gap-2.5 font-mulish ${summaryBoxClass}`}>
                 <div className="flex justify-between">
-                  <span className="text-[#5A5A5A]">Customer Name:</span>
-                  <span className="font-bold text-black">{orderInfo.name}</span>
+                  <span className={labelTextClass}>Customer Name:</span>
+                  <span className={`font-bold ${valueTextClass}`}>{orderInfo.name}</span>
                 </div>
                 {orderInfo.mobile && (
                   <div className="flex justify-between">
-                    <span className="text-[#5A5A5A]">Mobile No.:</span>
-                    <span className="font-bold text-black">+91 {orderInfo.mobile}</span>
+                    <span className={labelTextClass}>Mobile No.:</span>
+                    <span className={`font-bold ${valueTextClass}`}>+91 {orderInfo.mobile}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span className="text-[#5A5A5A]">Payment Type:</span>
-                  <span className="font-bold text-[#D10000]">{orderInfo.paymentType}</span>
+                  <span className={labelTextClass}>Payment Type:</span>
+                  <span className={`font-bold ${accentTextClass}`}>{orderInfo.paymentType}</span>
                 </div>
                 {orderInfo.gemstone && (
-                  <div className="flex justify-between border-t border-[#E5DFC2]/30 pt-2">
-                    <span className="text-[#5A5A5A]">Gemstone:</span>
-                    <span className="font-bold text-black">{orderInfo.gemstone}</span>
+                  <div className={`flex justify-between border-t pt-2 ${rowDividerClass}`}>
+                    <span className={labelTextClass}>Gemstone:</span>
+                    <span className={`font-bold ${valueTextClass}`}>{orderInfo.gemstone}</span>
                   </div>
                 )}
                 {orderInfo.size && (
                   <div className="flex justify-between">
-                    <span className="text-[#5A5A5A]">Size:</span>
-                    <span className="font-bold text-black">{orderInfo.size} mm</span>
+                    <span className={labelTextClass}>Size:</span>
+                    <span className={`font-bold ${valueTextClass}`}>{orderInfo.size} mm</span>
                   </div>
                 )}
-                <div className="flex justify-between border-t border-[#E5DFC2]/50 pt-2.5">
-                  <span className="font-extrabold text-[#D10000] uppercase tracking-[0.1em] text-[10px]">Amount Paid:</span>
-                  <span className="font-black text-[#D10000] text-sm">{amount}</span>
+                <div className={`flex justify-between border-t pt-2.5 ${isDarkMode ? 'border-white/15' : 'border-[#E5DFC2]/50'}`}>
+                  <span className={`font-extrabold uppercase tracking-[0.1em] text-[10px] ${accentTextClass}`}>Amount Paid:</span>
+                  <span className={`font-black text-sm ${accentTextClass}`}>{amount}</span>
                 </div>
                 {paymentDateTime && (
                   <div className="flex justify-between">
-                    <span className="text-[#5A5A5A]">Date & Time:</span>
-                    <span className="font-bold text-black text-right">{formatDateTime(paymentDateTime)}</span>
+                    <span className={labelTextClass}>Date & Time:</span>
+                    <span className={`font-bold text-right ${valueTextClass}`}>{formatDateTime(paymentDateTime)}</span>
                   </div>
                 )}
               </div>
@@ -489,18 +510,22 @@ export default function PaymentConfirmation({ orderInfo, onDone }) {
               {!downloadCompleted ? (
                 <button
                   onClick={handleDownloadPDF}
-                  className="w-full flex items-center justify-center gap-2 py-4 rounded-2xl bg-black text-white font-mulish font-bold text-sm tracking-wide hover:bg-[#1a1a1a] active:scale-95 transition-all cursor-pointer border-none shadow-lg"
+                  className={`w-full flex items-center justify-center gap-2 py-4 rounded-2xl font-mulish font-bold text-sm tracking-wide active:scale-95 transition-all cursor-pointer border-none shadow-lg ${
+                    isDarkMode
+                      ? 'bg-white text-black hover:bg-[#f0fe4f]'
+                      : 'bg-black text-white hover:bg-[#1a1a1a]'
+                  }`}
                 >
                   <Download size={18} />
                   Download Official Tax Invoice (PDF)
                 </button>
               ) : (
-                <div className="w-full flex flex-col items-center gap-2 py-3 px-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 font-mulish">
+                <div className="w-full flex flex-col items-center gap-2 py-3 px-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-500 font-mulish">
                   <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider">
-                    <CheckCircle size={16} className="text-emerald-600" />
+                    <CheckCircle size={16} className="text-emerald-500" />
                     <span>Tax Invoice Downloaded!</span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold text-emerald-800">
+                  <div className={`flex items-center gap-1.5 text-[11px] font-bold ${isDarkMode ? 'text-emerald-400' : 'text-emerald-800'}`}>
                     <Loader2 size={13} className="animate-spin" />
                     <span>Reloading order page…</span>
                   </div>
@@ -518,30 +543,34 @@ export default function PaymentConfirmation({ orderInfo, onDone }) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
               transition={{ duration: 0.4 }}
-              className="relative bg-[#f5f5dd] rounded-3xl border border-[#E5DFC2] p-6 sm:p-10 shadow-xl shadow-black/[0.04] text-center flex flex-col items-center gap-6"
+              className={`relative rounded-3xl border p-6 sm:p-10 shadow-xl text-center flex flex-col items-center gap-6 ${cardClass}`}
             >
               <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
-                <img src={logo} alt="Astrofied Logo" className="h-6 sm:h-8 w-auto object-contain select-none pointer-events-none" style={{ mixBlendMode: 'multiply' }} draggable={false} />
+                <ProtectedCanvasImage src={logo} alt="Astrofied Logo" className="h-6 sm:h-8 w-auto object-contain select-none pointer-events-none" style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply' }} />
               </div>
 
-              <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
+              <div className={`w-16 h-16 rounded-full flex items-center justify-center ${isDarkMode ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-100 text-emerald-600'}`}>
                 <CheckCircle size={36} />
               </div>
 
               <div className="flex flex-col gap-2">
-                <h3 className="text-xl md:text-2xl font-mulish font-extrabold text-black">Order Submitted!</h3>
-                <p className="text-sm text-[#5A5A5A] leading-relaxed max-w-sm mx-auto font-mulish">
+                <h3 className={`text-xl md:text-2xl font-mulish font-extrabold ${valueTextClass}`}>Order Submitted!</h3>
+                <p className={`text-sm leading-relaxed max-w-sm mx-auto font-mulish ${labelTextClass}`}>
                   Please scan the QR code below with Google Pay, PhonePe, or any UPI app to complete your payment. The receipt will appear automatically once payment is confirmed.
                 </p>
               </div>
 
               {/* Countdown Timer */}
-              <div className="w-full flex items-center justify-center gap-2 bg-[#D10000]/5 border border-[#D10000]/10 px-4 py-3 rounded-2xl text-[11px] font-mulish font-extrabold text-[#D10000]">
+              <div className={`w-full flex items-center justify-center gap-2 border px-4 py-3 rounded-2xl text-[11px] font-mulish font-extrabold ${
+                isDarkMode
+                  ? 'bg-[#f0fe4f]/10 border-[#f0fe4f]/25 text-[#f0fe4f]'
+                  : 'bg-[#D10000]/5 border-[#D10000]/10 text-[#D10000]'
+              }`}>
                 <Clock size={14} className="animate-spin" style={{ animationDuration: '6s' }} />
                 <span>PAYMENT SESSION EXPIRES IN: <span className="font-mono text-xs">{formatTime(timeLeft)}</span></span>
               </div>
 
-              {/* QR Code */}
+              {/* QR Code (keep white background for UPI scanner readability) */}
               <div className="p-3 bg-white rounded-2xl border border-[#E5DFC2] shadow-md flex items-center justify-center overflow-hidden w-[200px] h-[200px]">
                 <QRCodeSVG
                   value={upiLink}
@@ -554,61 +583,63 @@ export default function PaymentConfirmation({ orderInfo, onDone }) {
 
               {/* Waiting for payment indicator */}
               <div className="flex flex-col items-center gap-2 font-mulish">
-                <div className="flex items-center gap-2 text-[11px] text-[#5A5A5A] font-bold">
+                <div className={`flex items-center gap-2 text-[11px] font-bold ${labelTextClass}`}>
                   <span className="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                   Waiting for payment confirmation…
                 </div>
-                <span className="text-[10px] text-[#5A5A5A]">{formatDateTime(currentTime)}</span>
+                <span className={`text-[10px] ${labelTextClass}`}>{formatDateTime(currentTime)}</span>
               </div>
 
               {/* Order details */}
-              <div className="w-full bg-white rounded-2xl p-4 border border-[#E5DFC2] text-left text-xs flex flex-col gap-2.5 font-mulish">
+              <div className={`w-full rounded-2xl p-4 border text-left text-xs flex flex-col gap-2.5 font-mulish ${summaryBoxClass}`}>
                 <div className="flex justify-between">
-                  <span className="text-[#5A5A5A]">Customer Name:</span>
-                  <span className="font-bold text-black">{orderInfo.name}</span>
+                  <span className={labelTextClass}>Customer Name:</span>
+                  <span className={`font-bold ${valueTextClass}`}>{orderInfo.name}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#5A5A5A]">Payment Type:</span>
-                  <span className="font-bold text-[#D10000]">{orderInfo.paymentType}</span>
+                  <span className={labelTextClass}>Payment Type:</span>
+                  <span className={`font-bold ${accentTextClass}`}>{orderInfo.paymentType}</span>
                 </div>
                 {orderInfo.gemstone && (
-                  <div className="flex justify-between border-t border-[#E5DFC2]/30 pt-2">
-                    <span className="text-[#5A5A5A]">Gemstone:</span>
-                    <span className="font-bold text-black">{orderInfo.gemstone}</span>
+                  <div className={`flex justify-between border-t pt-2 ${rowDividerClass}`}>
+                    <span className={labelTextClass}>Gemstone:</span>
+                    <span className={`font-bold ${valueTextClass}`}>{orderInfo.gemstone}</span>
                   </div>
                 )}
                 {orderInfo.size && (
                   <div className="flex justify-between">
-                    <span className="text-[#5A5A5A]">Size:</span>
-                    <span className="font-bold text-black">{orderInfo.size} mm</span>
+                    <span className={labelTextClass}>Size:</span>
+                    <span className={`font-bold ${valueTextClass}`}>{orderInfo.size} mm</span>
                   </div>
                 )}
                 {orderInfo.totalAmount && parseFloat(orderInfo.totalAmount) > 0 && (
                   <>
-                    <div className={`flex justify-between ${orderInfo.gemstone ? '' : 'border-t border-[#E5DFC2]/30 pt-2'}`}>
-                      <span className="text-[#5A5A5A]">Total Order Value:</span>
-                      <span className="font-bold text-black">₹{formatCurrency(orderInfo.totalAmount)}</span>
+                    <div className={`flex justify-between ${orderInfo.gemstone ? '' : `border-t pt-2 ${rowDividerClass}`}`}>
+                      <span className={labelTextClass}>Total Order Value:</span>
+                      <span className={`font-bold ${valueTextClass}`}>₹{formatCurrency(orderInfo.totalAmount)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#5A5A5A]">Advance Amount:</span>
-                      <span className="font-bold text-black">₹{formatCurrency(orderInfo.advanceAmount)}</span>
+                      <span className={labelTextClass}>Advance Amount:</span>
+                      <span className={`font-bold ${valueTextClass}`}>₹{formatCurrency(orderInfo.advanceAmount)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#5A5A5A]">Pending Amount:</span>
-                      <span className="font-bold text-black">₹{formatCurrency(orderInfo.pendingAmount)}</span>
+                      <span className={labelTextClass}>Pending Amount:</span>
+                      <span className={`font-bold ${valueTextClass}`}>₹{formatCurrency(orderInfo.pendingAmount)}</span>
                     </div>
                   </>
                 )}
-                <div className="flex justify-between border-t border-[#E5DFC2]/50 pt-2.5">
-                  <span className="text-[#5A5A5A] font-extrabold text-[#D10000] uppercase tracking-[0.1em] text-[10px]">Amount to Pay Now:</span>
-                  <span className="font-black text-[#D10000] text-sm font-mulish">{amount}</span>
+                <div className={`flex justify-between border-t pt-2.5 ${isDarkMode ? 'border-white/15' : 'border-[#E5DFC2]/50'}`}>
+                  <span className={`font-extrabold uppercase tracking-[0.1em] text-[10px] ${accentTextClass}`}>Amount to Pay Now:</span>
+                  <span className={`font-black text-sm font-mulish ${accentTextClass}`}>{amount}</span>
                 </div>
               </div>
 
               {/* Go Back */}
               <button
                 onClick={() => setShowWarningModal(true)}
-                className="text-xs text-[#5A5A5A] hover:text-black font-semibold underline font-mulish transition-colors"
+                className={`text-xs font-semibold underline font-mulish transition-colors ${
+                  isDarkMode ? 'text-gray-400 hover:text-white' : 'text-[#5A5A5A] hover:text-black'
+                }`}
               >
                 Go Back
               </button>
@@ -626,16 +657,18 @@ export default function PaymentConfirmation({ orderInfo, onDone }) {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ type: 'spring', damping: 25, stiffness: 250 }}
-              className="w-full max-w-sm bg-[#f5f5dd] border border-[#E5DFC2] rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col items-center gap-5 text-center font-mulish"
+              className={`w-full max-w-sm border rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col items-center gap-5 text-center font-mulish ${
+                isDarkMode ? 'bg-[#0B0B0B] border-[#f0fe4f]/30 text-white' : 'bg-[#f5f5dd] border-[#E5DFC2]'
+              }`}
             >
-              <div className="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center text-red-600">
+              <div className={`w-12 h-12 rounded-full flex items-center justify-center ${isDarkMode ? 'bg-red-500/20 text-red-400' : 'bg-red-100 text-red-600'}`}>
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2.5" stroke="currentColor" className="w-6 h-6">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
                 </svg>
               </div>
               <div className="flex flex-col gap-2">
-                <h4 className="text-lg font-extrabold text-black leading-tight">Cancel Payment Session?</h4>
-                <p className="text-xs sm:text-sm text-[#5A5A5A] leading-relaxed font-medium">
+                <h4 className={`text-lg font-extrabold leading-tight ${valueTextClass}`}>Cancel Payment Session?</h4>
+                <p className={`text-xs sm:text-sm leading-relaxed font-medium ${labelTextClass}`}>
                   If you go back, your payment session will be cancelled. Are you sure?
                 </p>
               </div>
@@ -643,7 +676,14 @@ export default function PaymentConfirmation({ orderInfo, onDone }) {
                 <button onClick={handleConfirmCancel} className="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold bg-[#D10000] text-white hover:bg-[#D61E00] transition-colors cursor-pointer border-none">
                   Yes, Cancel
                 </button>
-                <button onClick={handleDismissWarning} className="flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold bg-white text-[#5A5A5A] hover:text-black hover:bg-gray-50 border border-[#E5DFC2] transition-colors cursor-pointer">
+                <button
+                  onClick={handleDismissWarning}
+                  className={`flex-1 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold border transition-colors cursor-pointer ${
+                    isDarkMode
+                      ? 'bg-white/10 text-white hover:bg-white/20 border-white/15'
+                      : 'bg-white text-[#5A5A5A] hover:text-black hover:bg-gray-50 border-[#E5DFC2]'
+                  }`}
+                >
                   No, Keep Payment
                 </button>
               </div>
@@ -661,20 +701,22 @@ export default function PaymentConfirmation({ orderInfo, onDone }) {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
               transition={{ type: 'spring', damping: 25, stiffness: 250 }}
-              className="w-full max-w-sm bg-[#f5f5dd] border border-[#E5DFC2] rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col items-center gap-5 text-center font-mulish"
+              className={`w-full max-w-sm border rounded-3xl p-6 sm:p-8 shadow-2xl flex flex-col items-center gap-5 text-center font-mulish ${
+                isDarkMode ? 'bg-[#0B0B0B] border-[#f0fe4f]/30 text-white' : 'bg-[#f5f5dd] border-[#E5DFC2]'
+              }`}
             >
-              <div className="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center text-[#D10000]">
+              <div className={`w-14 h-14 rounded-full flex items-center justify-center ${isDarkMode ? 'bg-red-500/20 text-red-400' : 'bg-red-100 text-[#D10000]'}`}>
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor" className="w-7 h-7">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </div>
               <div className="flex flex-col gap-2">
-                <h4 className="text-xl font-extrabold text-black leading-tight">Payment Cancelled</h4>
-                <p className="text-xs sm:text-sm text-[#5A5A5A] leading-relaxed font-medium">
+                <h4 className={`text-xl font-extrabold leading-tight ${valueTextClass}`}>Payment Cancelled</h4>
+                <p className={`text-xs sm:text-sm leading-relaxed font-medium ${labelTextClass}`}>
                   Your payment session has been cancelled or timed out. Reloading order form…
                 </p>
               </div>
-              <div className="flex items-center gap-2 text-xs font-bold text-[#D10000] mt-2">
+              <div className={`flex items-center gap-2 text-xs font-bold mt-2 ${accentTextClass}`}>
                 <Loader2 className="animate-spin" size={16} />
                 <span>Refreshing page…</span>
               </div>

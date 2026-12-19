@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import logo from '../assets/logo.webp';
+import ProtectedCanvasImage from './ProtectedCanvasImage';
 
 const LegalModal = ({ isOpen, onClose, title, content }) => {
     const { isDarkMode } = useTheme();
@@ -47,7 +48,7 @@ const LegalModal = ({ isOpen, onClose, title, content }) => {
                             <div className={`flex items-center justify-between p-4 sm:p-6 md:p-8 border-b ${isDarkMode ? 'border-white/10' : 'border-[#0A1931]/10'
                                 }`}>
                                 <div className="flex items-center gap-2 sm:gap-4">
-                                    <img
+                                    <ProtectedCanvasImage
                                         src={logo}
                                         alt="Astrofied"
                                         className="w-8 h-8 sm:w-10 sm:h-10 object-contain"

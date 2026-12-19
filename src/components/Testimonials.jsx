@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
+import ProtectedCanvasImage from './ProtectedCanvasImage';
 import { Quote, Star, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const testimonialImages = import.meta.glob('../assets/testimonials/*.webp', { eager: true, import: 'default' });
@@ -107,11 +108,10 @@ export default function Testimonials() {
 
             <div className="flex items-center gap-4">
                 <div className={`relative p-[2px] rounded-full ${isDarkMode ? 'bg-gold' : 'bg-[#591000]'}`}>
-                    <img
+                    <ProtectedCanvasImage
                         src={t.img}
                         alt={t.name}
                         className="w-12 h-12 md:w-16 md:h-16 rounded-full object-cover select-none pointer-events-none"
-                        draggable={false}
                         loading="lazy"
                         decoding="async"
                     />

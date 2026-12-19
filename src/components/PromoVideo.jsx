@@ -38,7 +38,7 @@ const PromoVideo = () => {
       )}
       <div className="container mx-auto max-w-[1200px] flex justify-center">
         <motion.div 
-          className={`relative w-full max-w-4xl cursor-pointer rounded-[15px] overflow-hidden border transition-colors duration-500 ${isDarkMode ? 'border-gold shadow-[0_10px_40px_rgba(212,175,55,0.2)]' : 'border-[#A30000] shadow-[0_10px_30px_rgba(0,0,0,0.06)]'}`}
+          className={`relative w-full max-w-4xl aspect-video cursor-pointer rounded-[15px] overflow-hidden border transition-colors duration-500 ${isDarkMode ? 'bg-black border-gold shadow-[0_10px_40px_rgba(212,175,55,0.2)]' : 'bg-[#f5f5dd]/40 border-[#A30000] shadow-[0_10px_30px_rgba(0,0,0,0.06)]'}`}
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           whileHover={{ scale: 1.01 }}
@@ -50,9 +50,12 @@ const PromoVideo = () => {
           <video
             ref={videoRef}
             src={promoVideo}
-            className="w-full h-auto object-cover rounded-none"
+            className="w-full h-full object-cover block rounded-none"
             playsInline
-            preload="none"
+            preload="metadata"
+            controlsList="nodownload noplaybackrate"
+            disablePictureInPicture
+            onContextMenu={(e) => e.preventDefault()}
             onEnded={handleVideoEnded}
             onPause={() => setIsPlaying(false)}
             onPlay={() => setIsPlaying(true)}

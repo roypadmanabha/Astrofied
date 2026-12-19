@@ -9,7 +9,18 @@ export default defineConfig({
     tailwindcss()
   ],
   server: {
-    port: 5004
+    port: 5175
+  },
+  build: {
+    sourcemap: false,
+    assetsInlineLimit: 24576,
+    rollupOptions: {
+      output: {
+        entryFileNames: 'm/[hash].js',
+        chunkFileNames: 'm/[hash].js',
+        assetFileNames: 'm/[hash][extname]',
+      },
+    },
   },
   base: './'
 })
