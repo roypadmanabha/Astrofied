@@ -149,7 +149,8 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isA
                     isGradient: true,
                     disabled: false 
                 }] : []),
-                { name: 'Astrofied Academy', href: '#academy', icon: Sparkles, badge: 'NEW', isHighlight: true },
+                { name: 'Free Kundali', href: '#kundali', icon: Sparkles, badge: 'FREE', isHighlight: true },
+                { name: 'Astrofied Academy', href: '#academy', icon: BookOpen, badge: 'NEW', isHighlight: true },
                 { name: 'Numero', href: '#numerology', icon: Hash },
                 { name: 'Panchang', href: '#panchang', icon: Compass },
                 { name: 'Gemstones', href: '/gemstones', icon: Gem, badge: 'Remedies' },

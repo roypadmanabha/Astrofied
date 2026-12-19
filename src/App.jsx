@@ -13,6 +13,7 @@ import FAQs from './components/FAQs';
 import Testimonials from './components/Testimonials';
 import GooglePresence from './components/GooglePresence';
 import Hero from './components/Hero';
+import Kundali from './components/Kundali';
 import AcademySection from './components/AcademySection';
 import Numerology from './components/Numerology';
 import Pricing from './components/Pricing';
@@ -644,6 +645,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
       {/* Services Section */}
       <Services />
       <Pricing />
+      <Kundali />
       <AcademySection />
       <Numerology />
 
