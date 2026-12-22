@@ -2,8 +2,10 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
 import { getWhatsAppLink } from '../lib/constants';
-import pricingHoroscope from '../assets/pricing-horoscope.webp';
-import pricingKundali from '../assets/pricing-kundali.webp';
+import overallHoroscopeImg from '../../Overall Horoscope Analysis.png';
+import matchmakingImg from '../../Matchmaking.png';
+import sadesatiImg from '../../Sadesati.png';
+import kundaliGenImg from '../../Kundali Generation.png';
 import ProtectedCanvasImage from './ProtectedCanvasImage';
 
 const Pricing = () => {
@@ -25,7 +27,8 @@ const Pricing = () => {
         { label: "Online", amount: "750" },
         { label: "Offline", amount: "850" }
       ],
-      image: pricingHoroscope,
+      image: overallHoroscopeImg,
+      imageClassName: 'object-[50%_18%]',
       description: "Your complete life roadmap and planetary guidance through proven astrological methods.",
       tag: "FEATURED",
       color: "from-[#3B82F6]/20 via-transparent to-[#8B5CF6]/20",
@@ -39,13 +42,38 @@ const Pricing = () => {
         { label: "Online", amount: "1500" },
         { label: "Offline", amount: "1500" }
       ],
-      image: pricingKundali,
+      image: matchmakingImg,
       description: "Deep compatibility analysis for a prosperous and harmonious lifelong union.",
       tag: "EXCLUSIVE",
       color: "from-[#f0fe4f]/20 via-transparent to-[#F59E0B]/20",
       glow: "group-hover:shadow-[0_0_50px_rgba(240,254,79,0.2)]",
-      accent: "#f0fe4f",
-      isKundali: true
+      accent: "#f0fe4f"
+    },
+    {
+      id: 3,
+      title: "Kundali Making",
+      prices: [
+        { label: "Offline", amount: "3000" }
+      ],
+      image: kundaliGenImg,
+      description: "Accurate personalized Janam Kundali chart preparation with planetary positions and Dasha tables.",
+      tag: "REPORT",
+      color: "from-[#3B82F6]/20 via-transparent to-[#06B6D4]/20",
+      glow: "group-hover:shadow-[0_0_50px_rgba(59,130,246,0.2)]",
+      accent: "#38BDF8"
+    },
+    {
+      id: 4,
+      title: "Sadesati Report",
+      prices: [
+        { label: "Online", amount: "5000" }
+      ],
+      image: sadesatiImg,
+      description: "Detailed Shani Sadesati phase analysis, planetary impact insights, and practical remedies.",
+      tag: "POPULAR",
+      color: "from-[#3B82F6]/20 via-transparent to-[#8B5CF6]/20",
+      glow: "group-hover:shadow-[0_0_50px_rgba(59,130,246,0.2)]",
+      accent: "#3B82F6"
     }
   ];
 
@@ -60,8 +88,8 @@ const Pricing = () => {
           className="text-center mb-6 sm:mb-8 md:mb-12"
         >
           <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold mb-3 md:mb-5 tracking-tight">
-            <span className={`transition-colors ${isDarkMode ? 'text-white' : 'text-[#A30000]'}`}>Best</span>{' '}
-            <span style={{ color: isDarkMode ? '#FFFFFF' : '#000000' }}>Prices</span>
+            <span className={`transition-colors ${isDarkMode ? 'text-white' : 'text-[#A30000]'}`}>Our</span>{' '}
+            <span style={{ color: isDarkMode ? '#FFFFFF' : '#000000' }}>Services</span>
           </h2>
           <p className={`text-base md:text-xl font-mulish opacity-70 ${isDarkMode ? 'text-gray-300' : 'text-black'}`}>
             High-quality astrological guidance made affordable for everyone.
@@ -77,7 +105,7 @@ const Pricing = () => {
               viewport={{ once: true }}
               transition={{ duration: 0.6, delay: idx * 0.1 }}
               className={`pricing-card relative rounded-[24px] p-4 sm:p-5 border flex flex-col justify-between ${isDarkMode
-                  ? `shadow-2xl transition-all duration-700 bg-transparent border-[whitesmoke]`
+                  ? 'shadow-2xl transition-all duration-700 bg-transparent border-[whitesmoke]'
                   : 'bg-white border-gray-200 shadow-md'
                 }`}
             >
@@ -91,19 +119,22 @@ const Pricing = () => {
 
               <div className="flex flex-col">
                 {/* Image Container */}
-                <div className={`relative aspect-[16/10] rounded-[16px] overflow-hidden mb-4 sm:mb-5 lg:mb-6 shadow-md border ${isDarkMode ? 'shadow-2xl transition-transform duration-700 group-hover:scale-[1.02] bg-black/40 border-[0.5px] border-[whitesmoke]' : 'bg-[#f5f5dd] border-transparent'
+                <div className={`relative aspect-[16/10] rounded-[16px] overflow-hidden mb-4 sm:mb-5 lg:mb-6 shadow-md border ${isDarkMode ? 'shadow-2xl transition-transform duration-700 group-hover:scale-[1.02] bg-[#17202A] border-[0.5px] border-[whitesmoke]' : 'bg-[#f5f5dd] border-transparent'
                   }`}>
                   <ProtectedCanvasImage
                     src={item.image}
                     alt={item.title}
-                    className={`w-full h-full object-cover select-none pointer-events-none ${
-                      item.isKundali ? (isDarkMode ? '' : 'mix-blend-multiply') : ''
-                    }`}
-                    style={item.isKundali ? {
-                      mixBlendMode: isDarkMode ? 'screen' : 'multiply',
-                      filter: isDarkMode ? 'invert(1) brightness(0.9) contrast(1.1)' : 'none'
-                    } : {}}
+                    className={`w-full h-full object-cover select-none pointer-events-none ${item.imageClassName || ''}`}
+                    style={isDarkMode ? { filter: 'brightness(0.8) contrast(1.06)' } : {}}
                   />
+
+                  {/* #17202A Shade on All 4 Images in Dark Mode */}
+                  {isDarkMode && (
+                    <div
+                      className="pointer-events-none absolute inset-0"
+                      style={{ backgroundColor: 'rgba(23, 32, 42, 0.42)' }}
+                    />
+                  )}
 
                   {/* Badge Overlay */}
                   <div className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 md:top-4 md:right-4 z-10">

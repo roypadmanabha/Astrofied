@@ -646,7 +646,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
       <Services />
       <Pricing />
       <Kundali />
-      <AcademySection />
+      {/* Temporarily hidden: <AcademySection /> */}
       <Numerology />
 
       {/* About Us Section */}
