@@ -263,7 +263,9 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isA
                         window.lenis.start();
                         window.lenis.resize();
                     }
-                    const element = document.querySelector(cleanHash);
+                    const element = /^#[A-Za-z_][A-Za-z0-9_-]*$/.test(cleanHash)
+                        ? document.getElementById(cleanHash.slice(1))
+                        : null;
                     if (element) {
                         const header = document.querySelector('header');
                         const headerOffset = header ? header.offsetHeight : 95;

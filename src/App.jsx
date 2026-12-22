@@ -270,29 +270,28 @@ If you have any questions regarding this Privacy Policy or how your data is hand
       window.lenis = lenis;
     }
 
+    const isSafeSectionHash = (hash) => /^#[A-Za-z_][A-Za-z0-9_-]*$/.test(hash);
+
     const scrollToHash = () => {
       if (window.location.hash && window.location.hash !== '#' && !getExploreRoute() && !checkIsAcademyPath()) {
         const cleanHash = window.location.hash.replace(/\/+$/, '');
-        try {
-          const target = document.querySelector(cleanHash);
-          if (target) {
-            document.body.style.overflow = '';
-            document.body.classList.remove('mobile-nav-active');
-            if (lenis || window.lenis) {
-              (lenis || window.lenis).start();
-              (lenis || window.lenis).resize();
-            }
-            const header = document.querySelector('header');
-            const headerOffset = header ? header.offsetHeight : 95;
-            const targetY = Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerOffset - 12);
-            if (lenis || window.lenis) {
-              (lenis || window.lenis).scrollTo(targetY, { duration: 1.1 });
-            } else {
-              window.scrollTo({ top: targetY, behavior: 'smooth' });
-            }
+        if (!isSafeSectionHash(cleanHash)) return;
+        const target = document.getElementById(cleanHash.slice(1));
+        if (target) {
+          document.body.style.overflow = '';
+          document.body.classList.remove('mobile-nav-active');
+          if (lenis || window.lenis) {
+            (lenis || window.lenis).start();
+            (lenis || window.lenis).resize();
           }
-        } catch (e) {
-          console.error("Invalid hash selector", e);
+          const header = document.querySelector('header');
+          const headerOffset = header ? header.offsetHeight : 95;
+          const targetY = Math.max(0, target.getBoundingClientRect().top + window.scrollY - headerOffset - 12);
+          if (lenis || window.lenis) {
+            (lenis || window.lenis).scrollTo(targetY, { duration: 1.1 });
+          } else {
+            window.scrollTo({ top: targetY, behavior: 'smooth' });
+          }
         }
       }
     };
@@ -331,7 +330,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
   useEffect(() => {
     if (!exploreRoute && !isAcademyView && typeof window !== 'undefined' && window.location.hash && window.location.hash !== '#') {
       const cleanHash = window.location.hash.replace(/\/+$/, '');
-      if (cleanHash === '#explore') return;
+      if (cleanHash === '#explore' || !/^#[A-Za-z_][A-Za-z0-9_-]*$/.test(cleanHash)) return;
 
       const getTargetY = (el) => {
         const header = document.querySelector('header');
@@ -340,7 +339,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
       };
 
       const performScroll = (smooth = true) => {
-        const target = document.querySelector(cleanHash);
+        const target = document.getElementById(cleanHash.slice(1));
         if (!target) return false;
 
         document.body.style.overflow = '';
