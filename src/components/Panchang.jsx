@@ -272,7 +272,7 @@ export default function Panchang() {
           <h2 className={`text-4xl md:text-5xl lg:text-6xl font-bold font-mulish mb-4 ${isDarkMode ? 'text-white' : 'text-black'}`}>
             Live Vedic <span className={isDarkMode ? 'text-white' : 'text-[#FF0000]'}>Panchang</span>
           </h2>
-          <p className={`text-lg md:text-xl font-mulish opacity-70 max-w-3xl mx-auto mb-8 ${isDarkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+          <p className={`text-xs sm:text-base md:text-xl leading-relaxed text-justify md:text-center font-mulish opacity-70 max-w-3xl mx-auto mb-8 ${isDarkMode ? 'text-gray-300' : 'text-gray-600'}`}>
             Accurate planetary positions calculated using trusted traditional astrology. Our platform automatically determines these exact cosmic movements in real-time.
           </p>
           <div className={`inline-block px-3 sm:px-6 md:px-8 py-2 md:py-4 rounded-xl md:rounded-[1.5rem] border text-[11px] sm:text-sm md:text-xl font-bold font-mulish tracking-wider shadow-sm transition-colors ${isDarkMode ? 'bg-transparent border-white' : 'bg-[#f5f5dd] border-black'}`}>

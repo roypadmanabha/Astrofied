@@ -163,7 +163,7 @@ export default function Testimonials() {
                             className={`p-3 md:p-4 rounded-[20%] border transition-all duration-300 disabled:opacity-20 disabled:cursor-not-allowed shadow-lg testimonial-nav-btn
                                 ${isDarkMode
                                     ? 'border-transparent text-black bg-white hover:bg-[#f0fe4f] hover:text-black hover:scale-105 active:scale-95 shadow-white/10 hover:shadow-gold/20'
-                                    : 'border-none text-white bg-gradient-to-r from-black to-[#FF0000] hover:opacity-90 hover:scale-105 active:scale-95'}
+                                    : 'border-transparent text-white bg-[#a30000] hover:bg-white hover:text-[#a30000] hover:border-[#a30000] hover:scale-105 active:scale-95'}
                             `}
                         >
                             <ChevronLeft size={24} strokeWidth={3} />
@@ -174,7 +174,7 @@ export default function Testimonials() {
                             className={`p-3 md:p-4 rounded-[20%] border transition-all duration-300 disabled:opacity-20 disabled:cursor-not-allowed shadow-lg testimonial-nav-btn
                                 ${isDarkMode
                                     ? 'border-transparent text-black bg-white hover:bg-[#f0fe4f] hover:text-black hover:scale-105 active:scale-95 shadow-white/10 hover:shadow-gold/20'
-                                    : 'border-none text-white bg-gradient-to-r from-black to-[#FF0000] hover:opacity-90 hover:scale-105 active:scale-95'}
+                                    : 'border-transparent text-white bg-[#a30000] hover:bg-white hover:text-[#a30000] hover:border-[#a30000] hover:scale-105 active:scale-95'}
                             `}
                         >
                             <ChevronRight size={24} strokeWidth={3} />
@@ -204,7 +204,7 @@ export default function Testimonials() {
                     className={`p-4 rounded-[20%] border transition-all duration-300 disabled:opacity-20 disabled:cursor-not-allowed shadow-md testimonial-nav-btn
                         ${isDarkMode
                             ? 'border-transparent text-black bg-white hover:bg-[#f0fe4f] hover:text-black active:scale-90 shadow-white/10 hover:shadow-gold/20'
-                            : 'border-none text-white bg-gradient-to-r from-black to-[#FF0000] hover:opacity-90 active:scale-90'}
+                            : 'border-transparent text-white bg-[#a30000] hover:bg-white hover:text-[#a30000] hover:border-[#a30000] active:scale-90'}
                     `}
                 >
                     <ChevronLeft size={20} strokeWidth={3} />
@@ -215,7 +215,7 @@ export default function Testimonials() {
                     className={`p-4 rounded-[20%] border transition-all duration-300 disabled:opacity-20 disabled:cursor-not-allowed shadow-md testimonial-nav-btn
                         ${isDarkMode
                             ? 'border-transparent text-black bg-white hover:bg-[#f0fe4f] hover:text-black active:scale-90 shadow-white/10 hover:shadow-gold/20'
-                            : 'border-none text-white bg-gradient-to-r from-black to-[#FF0000] hover:opacity-90 active:scale-90'}
+                            : 'border-transparent text-white bg-[#a30000] hover:bg-white hover:text-[#a30000] hover:border-[#a30000] active:scale-90'}
                     `}
                 >
                     <ChevronRight size={20} strokeWidth={3} />

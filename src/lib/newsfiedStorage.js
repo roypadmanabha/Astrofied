@@ -104,6 +104,22 @@ export async function getNewsfiedPosts() {
 }
 
 /**
+ * Helper to call the local Newsfied Vite API and surface real server errors cleanly.
+ */
+async function requestNewsfiedApi(url, options) {
+  try {
+    const res = await fetch(url, options);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return { ok: false, error: data?.error || `Server error (HTTP ${res.status})` };
+    }
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Unable to reach local Newsfied API.' };
+  }
+}
+
+/**
  * Publish a new update to Newsfied.
  */
 export async function publishNewsfiedPost(newPost) {
@@ -118,23 +134,19 @@ export async function publishNewsfiedPost(newPost) {
     badge: newPost.badge || 'LIVE UPDATE',
   };
 
-  // Try API post first to persist and get server-saved image URL
-  let savedViaApi = false;
-  try {
-    const res = await fetch('/api/newsfied', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(post),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.post) {
-        if (data.post.image) post.image = data.post.image;
-        savedViaApi = true;
-      }
-    }
-  } catch {
-    // API failed, continue with local storage
+  // Persist to src/data/newsfied.json via local Vite API first
+  const apiRes = await requestNewsfiedApi('/api/newsfied', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(post),
+  });
+
+  if (!apiRes.ok) {
+    return { success: false, savedViaApi: false, error: apiRes.error };
+  }
+
+  if (apiRes.data?.post?.image) {
+    post.image = apiRes.data.post.image;
   }
 
   // Update localStorage with normalized image URL
@@ -144,10 +156,10 @@ export async function publishNewsfiedPost(newPost) {
     list = [post, ...list.filter((p) => p.id !== post.id)];
     localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
     window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: list }));
-    return { success: true, post, savedViaApi };
+    return { success: true, post, savedViaApi: true };
   } catch (err) {
     console.error('Failed to save to localStorage:', err);
-    return { success: true, post, savedViaApi, warning: err.message };
+    return { success: true, post, savedViaApi: true, warning: err.message };
   }
 }
 
@@ -155,14 +167,11 @@ export async function publishNewsfiedPost(newPost) {
  * Delete a post from Newsfied.
  */
 export async function deleteNewsfiedPost(postId) {
-  // Try API delete
-  try {
-    await fetch(`/api/newsfied/${postId}`, { method: 'DELETE' });
-  } catch {
-    // Continue
+  const apiRes = await requestNewsfiedApi(`/api/newsfied/${postId}`, { method: 'DELETE' });
+  if (!apiRes.ok) {
+    return { success: false, error: apiRes.error };
   }
 
-  // Always update localStorage
   try {
     const cached = localStorage.getItem(STORAGE_KEY);
     let list = cached !== null ? JSON.parse(cached) : [...initialData];
@@ -180,26 +189,18 @@ export async function deleteNewsfiedPost(postId) {
  * Update the image of an existing post.
  */
 export async function updateNewsfiedPostImage(postId, newImage) {
-  let finalImage = newImage;
+  const apiRes = await requestNewsfiedApi(`/api/newsfied/${postId}/image`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ image: newImage }),
+  });
 
-  // Try API update to persist to file system
-  try {
-    const res = await fetch(`/api/newsfied/${postId}/image`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image: newImage }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.image) {
-        finalImage = data.image;
-      }
-    }
-  } catch (e) {
-    console.warn('API image update failed, falling back to client storage:', e);
+  if (!apiRes.ok) {
+    return { success: false, error: apiRes.error };
   }
 
-  // Update localStorage safely
+  const finalImage = apiRes.data?.image || newImage;
+
   try {
     const cached = localStorage.getItem(STORAGE_KEY);
     let list = cached !== null ? JSON.parse(cached) : [...initialData];
@@ -222,28 +223,18 @@ export async function updateNewsfiedPostImage(postId, newImage) {
  * Update an existing post in Newsfied (text, title, badge, timestamp, image).
  */
 export async function updateNewsfiedPost(postId, updatedFields) {
-  let updatedPost = { ...updatedFields, id: postId };
+  const apiRes = await requestNewsfiedApi(`/api/newsfied/${postId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updatedFields),
+  });
 
-  // Try API update first
-  let savedViaApi = false;
-  try {
-    const res = await fetch(`/api/newsfied/${postId}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updatedFields),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data && data.post) {
-        updatedPost = data.post;
-        savedViaApi = true;
-      }
-    }
-  } catch (e) {
-    console.warn('API update failed, updating local client storage:', e);
+  if (!apiRes.ok) {
+    return { success: false, savedViaApi: false, error: apiRes.error };
   }
 
-  // Update localStorage safely
+  const updatedPost = apiRes.data?.post || { ...updatedFields, id: postId };
+
   try {
     const cached = localStorage.getItem(STORAGE_KEY);
     let list = cached !== null ? JSON.parse(cached) : [...initialData];
@@ -255,7 +246,7 @@ export async function updateNewsfiedPost(postId, updatedFields) {
     });
     localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
     window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: list }));
-    return { success: true, post: updatedPost, savedViaApi };
+    return { success: true, post: updatedPost, savedViaApi: true };
   } catch (err) {
     console.error('Failed to update post in localStorage:', err);
     return { success: false, error: err.message };

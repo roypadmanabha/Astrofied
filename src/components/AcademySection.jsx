@@ -10,6 +10,17 @@ export default function AcademySection() {
   const { isDarkMode } = useTheme();
 
   const handleEnrollClick = () => {
+    const isLocalhost =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+    if (isLocalhost) {
+      window.history.pushState({}, '', '/academy');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+
     window.alert(
       'This page is currently under development by our engineering team. We will notify you as soon as it is ready to view. Thank you for your patience and understanding.'
     );

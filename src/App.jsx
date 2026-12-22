@@ -34,6 +34,7 @@ const WeeklyRashifalPage = lazy(() => import('./components/explore/WeeklyRashifa
 const WhatsGoingToHappenPage = lazy(() => import('./components/explore/WhatsGoingToHappenPage'));
 const TransitPage = lazy(() => import('./components/explore/TransitPage'));
 const AcademyPage = lazy(() => import('./components/AcademyPage'));
+const AcademyEnrollPage = lazy(() => import('./components/AcademyEnrollPage'));
 
 const checkIsAdminPath = () => {
   if (typeof window === 'undefined') return false;
@@ -56,10 +57,17 @@ const checkIsAdminPath = () => {
   );
 };
 
-const checkIsAcademyPath = () => {
-  if (typeof window === 'undefined') return false;
+const getAcademyRoute = () => {
+  if (typeof window === 'undefined') return null;
   const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
-  return path === '/academy' || path.endsWith('/academy');
+  if (path === '/academy' || path.endsWith('/academy')) {
+    return { mode: 'hub', slug: '' };
+  }
+  const enrollMatch = path.match(/\/academy\/(enroll-[a-z0-9-]+)$/);
+  if (enrollMatch) {
+    return { mode: 'enroll', slug: enrollMatch[1] };
+  }
+  return null;
 };
 
 const getExploreRoute = () => {
@@ -87,13 +95,14 @@ function MainContent() {
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const [isAdminView, setIsAdminView] = useState(checkIsAdminPath);
-  const [isAcademyView, setIsAcademyView] = useState(checkIsAcademyPath);
+  const [academyRoute, setAcademyRoute] = useState(getAcademyRoute);
+  const isAcademyView = Boolean(academyRoute);
   const [exploreRoute, setExploreRoute] = useState(getExploreRoute);
 
   useEffect(() => {
     const handleRouteChange = () => {
       setIsAdminView(checkIsAdminPath());
-      setIsAcademyView(checkIsAcademyPath());
+      setAcademyRoute(getAcademyRoute());
       const route = getExploreRoute();
       if (route === 'rashifal' || route === 'forecasts') {
         alert("This section is currently in progress. We will announce once it's live on the website. Thank you for your patience and understanding.");
@@ -273,7 +282,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
     const isSafeSectionHash = (hash) => /^#[A-Za-z_][A-Za-z0-9_-]*$/.test(hash);
 
     const scrollToHash = () => {
-      if (window.location.hash && window.location.hash !== '#' && !getExploreRoute() && !checkIsAcademyPath()) {
+      if (window.location.hash && window.location.hash !== '#' && !getExploreRoute() && !getAcademyRoute()) {
         const cleanHash = window.location.hash.replace(/\/+$/, '');
         if (!isSafeSectionHash(cleanHash)) return;
         const target = document.getElementById(cleanHash.slice(1));
@@ -381,7 +390,11 @@ If you have any questions regarding this Privacy Policy or how your data is hand
       <Suspense fallback={null}>
         <NewsfiedAdmin
           onBackToSite={() => {
-            window.location.hash = 'newsfied';
+            if (window.location.pathname !== '/') {
+              window.history.replaceState(null, '', '/#newsfied');
+            } else {
+              window.location.hash = 'newsfied';
+            }
             setIsAdminView(false);
           }}
         />
@@ -416,7 +429,11 @@ If you have any questions regarding this Privacy Policy or how your data is hand
 
         <main className={`relative z-10 flex-1 ${!isDarkMode ? 'bg-white' : ''}`}>
           <Suspense fallback={<div className="min-h-screen" />}>
-            <AcademyPage />
+            {academyRoute?.mode === 'enroll' ? (
+              <AcademyEnrollPage courseSlug={academyRoute.slug} />
+            ) : (
+              <AcademyPage />
+            )}
           </Suspense>
         </main>
 

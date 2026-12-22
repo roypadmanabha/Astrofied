@@ -190,7 +190,7 @@ export default function Newsfied({ onOpenAdmin }) {
           className={`relative overflow-hidden w-full p-5 sm:p-8 md:p-10 lg:p-12 rounded-[24px] sm:rounded-[30px] transition-all duration-500 border scroll-mt-20 md:scroll-mt-24 ${
             isDarkMode
               ? 'border-white/20 sm:border-white/30 bg-transparent'
-              : 'bg-white border-[#FF0000]'
+              : 'bg-white border-[#A30000]'
           }`}
           style={isDarkMode ? { backgroundColor: 'transparent' } : { backgroundColor: '#ffffff' }}
           initial={{ opacity: 0, y: 30 }}
@@ -206,7 +206,7 @@ export default function Newsfied({ onOpenAdmin }) {
                 className={`text-2xl sm:text-3xl md:text-4xl lg:text-[2.6rem] font-nunito font-bold tracking-tight leading-none bg-clip-text text-transparent bg-gradient-to-r ${
                   isDarkMode
                     ? 'from-red-600 to-yellow-500'
-                    : 'from-black to-[#FF0000]'
+                    : 'from-black to-[#A30000]'
                 }`}
                 style={{ fontFamily: '"Nunito", sans-serif', fontWeight: 700 }}
               >
@@ -230,10 +230,24 @@ export default function Newsfied({ onOpenAdmin }) {
             <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 w-full md:w-auto mt-1 sm:mt-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
                 {/* Live Status Pill */}
-                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold tracking-wider uppercase border border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400 select-none">
+                <div
+                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs font-bold tracking-wider uppercase border select-none ${
+                    isDarkMode
+                      ? 'border-red-500/40 bg-red-500/10 text-red-400'
+                      : 'border-[#A30000]/40 bg-[#A30000]/10 text-[#A30000]'
+                  }`}
+                >
                   <span className="relative flex h-1.5 w-1.5 sm:h-2 sm:w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 sm:h-2 sm:w-2 bg-red-600" />
+                    <span
+                      className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
+                        isDarkMode ? 'bg-red-500' : 'bg-[#A30000]'
+                      }`}
+                    />
+                    <span
+                      className={`relative inline-flex rounded-full h-1.5 w-1.5 sm:h-2 sm:w-2 ${
+                        isDarkMode ? 'bg-red-600' : 'bg-[#A30000]'
+                      }`}
+                    />
                   </span>
                   LIVE
                 </div>
@@ -337,13 +351,13 @@ export default function Newsfied({ onOpenAdmin }) {
                   } ${
                     isDarkMode
                       ? 'bg-white/[0.04] hover:bg-white/[0.08] border-[0.5px] border-white shadow-lg backdrop-blur-md'
-                      : 'bg-[#f5f5dd] border border-[#FF0000] shadow-md hover:shadow-2xl'
+                      : 'bg-[#f5f5dd] border border-[#A30000] shadow-md hover:shadow-2xl'
                   }`}
                 >
                   <div className="flex flex-col gap-3">
                     {/* Card Top: Image / Banner (Square 1:1 ratio) */}
                     <div className={`w-full aspect-square rounded-[16px] sm:rounded-[18px] overflow-hidden relative shadow-inner bg-black/10 select-none border ${
-                      isDarkMode ? 'border-white' : 'border-[#FF0000]'
+                      isDarkMode ? 'border-white' : 'border-[#A30000]'
                     }`}>
                       <ProtectedCanvasImage
                         src={getNewsfiedImageUrl(post.image) || defaultNewsImg}
@@ -372,14 +386,14 @@ export default function Newsfied({ onOpenAdmin }) {
                       <span className="truncate">{post.istFormatted}</span>
                     </div>
 
-                    {/* Heading in Nunito Rounded */}
+                    {/* Heading in Mulish plain */}
                     <h3
-                      className={`text-base sm:text-lg md:text-xl font-nunito font-bold tracking-tight leading-snug transition-colors line-clamp-2 ${
+                      className={`text-base sm:text-lg md:text-xl font-mulish font-normal tracking-tight leading-snug transition-colors line-clamp-2 ${
                         isDarkMode
                           ? 'text-gold'
-                          : 'text-[#FF2400]'
+                          : 'text-[#A30000]'
                       }`}
-                      style={{ fontFamily: '"Nunito", sans-serif', fontWeight: 700 }}
+                      style={{ fontFamily: '"Mulish", sans-serif', fontWeight: 400 }}
                     >
                       {post.title}
                     </h3>
@@ -444,7 +458,13 @@ export default function Newsfied({ onOpenAdmin }) {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap min-w-0">
                     {activeModalPost.badge && (
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold uppercase bg-gradient-to-r from-red-600 to-[#A30000] text-white tracking-wider select-none shrink-0 shadow-sm">
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-bold uppercase text-white tracking-wider select-none shrink-0 shadow-sm ${
+                          isDarkMode
+                            ? 'bg-gradient-to-r from-red-600 to-[#A30000]'
+                            : 'bg-[#A30000]'
+                        }`}
+                      >
                         {activeModalPost.badge}
                       </span>
                     )}
@@ -469,10 +489,10 @@ export default function Newsfied({ onOpenAdmin }) {
 
                 {/* Fixed Headline Anchor (Always visible as user scrolls) */}
                 <h3
-                  className={`text-base sm:text-lg font-nunito font-extrabold tracking-tight leading-snug break-words ${
-                    isDarkMode ? 'text-white' : 'text-[#FF2400]'
+                  className={`text-base sm:text-lg font-mulish font-normal tracking-tight leading-snug break-words ${
+                    isDarkMode ? 'text-white' : 'text-[#A30000]'
                   }`}
-                  style={{ fontFamily: '"Nunito", sans-serif', fontWeight: 800 }}
+                  style={{ fontFamily: '"Mulish", sans-serif', fontWeight: 400 }}
                 >
                   {activeModalPost.title}
                 </h3>

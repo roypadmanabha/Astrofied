@@ -517,7 +517,7 @@ export default function NewsfiedAdmin({ onBackToSite }) {
               </div>
 
               <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-                {/* Title Input (Nunito Rounded) */}
+                {/* Title Input (Mulish Plain) */}
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider mb-1.5 opacity-80">
                     Update Title / Heading <span className="text-red-500">*</span>
@@ -532,15 +532,15 @@ export default function NewsfiedAdmin({ onBackToSite }) {
                     onCut={(e) => e.stopPropagation()}
                     placeholder="e.g., Key Astrological Transit: Sun enters Scorpio"
                     required
-                    className={`w-full px-4 py-3 rounded-xl border text-sm sm:text-base font-nunito font-bold tracking-tight outline-none transition-all ${
+                    className={`w-full px-4 py-3 rounded-xl border text-sm sm:text-base font-mulish font-normal tracking-tight outline-none transition-all ${
                       isDarkMode
                         ? 'bg-black/40 border-white/20 focus:border-gold text-white'
                         : 'bg-[#FAF9F5] border-[#969000]/40 focus:border-[#A30000] text-black'
                     }`}
-                    style={{ fontFamily: '"Nunito", sans-serif', fontWeight: 700 }}
+                    style={{ fontFamily: '"Mulish", sans-serif', fontWeight: 400 }}
                   />
                   <div className="flex justify-between text-[11px] opacity-60 mt-1">
-                    <span>Formatted in Nunito Rounded</span>
+                    <span>Formatted in Mulish plain</span>
                     <span>{title.length} characters</span>
                   </div>
                 </div>
@@ -554,7 +554,9 @@ export default function NewsfiedAdmin({ onBackToSite }) {
                     <button
                       type="button"
                       onClick={handleRefreshIST}
-                      className="inline-flex items-center gap-1 text-[11px] font-bold text-gold dark:text-gold text-[#A30000] hover:underline"
+                      className={`inline-flex items-center gap-1 text-[11px] font-bold hover:underline cursor-pointer ${
+                        isDarkMode ? 'text-[#f0fe4f]' : 'text-black'
+                      }`}
                     >
                       <RotateCw className="w-3 h-3" />
                       <span>Set to Current IST</span>
@@ -816,10 +818,10 @@ export default function NewsfiedAdmin({ onBackToSite }) {
 
                 {/* Title */}
                 <h4
-                  className={`text-base font-nunito font-bold tracking-tight leading-snug mb-2 ${
+                  className={`text-base font-mulish font-normal tracking-tight leading-snug mb-2 ${
                     isPreviewDark ? 'text-gold' : 'text-[#FF2400]'
                   }`}
-                  style={{ fontFamily: '"Nunito", sans-serif', fontWeight: 700 }}
+                  style={{ fontFamily: '"Mulish", sans-serif', fontWeight: 400 }}
                 >
                   {title.trim() || 'Headline will appear here...'}
                 </h4>
@@ -941,8 +943,8 @@ export default function NewsfiedAdmin({ onBackToSite }) {
                           )}
                         </div>
                         <h5
-                          className="text-xs font-nunito font-bold tracking-tight truncate mt-0.5"
-                          style={{ fontFamily: '"Nunito", sans-serif', fontWeight: 700 }}
+                          className="text-xs font-mulish font-normal tracking-tight truncate mt-0.5"
+                          style={{ fontFamily: '"Mulish", sans-serif', fontWeight: 400 }}
                         >
                           {post.title}
                         </h5>

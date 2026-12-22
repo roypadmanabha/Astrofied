@@ -610,9 +610,9 @@ const Kundali = () => {
                                     whileHover={{ scale: 1.01 }}
                                     whileTap={{ scale: 0.98 }}
                                     disabled={loading || otpLoading}
-                                    className={`w-full py-2.5 sm:py-3.5 font-black rounded-xl sm:rounded-2xl tracking-[0.15em] sm:tracking-[0.2em] uppercase flex items-center justify-center gap-2 sm:gap-3 transition-all disabled:opacity-50 text-xs sm:text-sm border-2 border-transparent ${isDarkMode 
-                                        ? 'bg-white text-black hover:bg-[#f0fe4f] shadow-lg shadow-white/10 hover:shadow-gold/20' 
-                                        : 'bg-gradient-to-r from-black to-[#FF0000] text-white shadow-xl hover:opacity-90'
+                                    className={`w-full py-2.5 sm:py-3.5 font-black rounded-xl sm:rounded-2xl tracking-[0.15em] sm:tracking-[0.2em] uppercase flex items-center justify-center gap-2 sm:gap-3 transition-all disabled:opacity-50 text-xs sm:text-sm border ${isDarkMode 
+                                        ? 'bg-white text-black border-transparent hover:bg-[#f0fe4f] shadow-lg shadow-white/10 hover:shadow-gold/20' 
+                                        : 'kundali-generate-btn bg-[#a30000] text-white border-transparent hover:bg-white hover:text-[#a30000] hover:border-[#a30000] shadow-xl'
                                         }`}
                                 >
                                     {(loading || otpLoading) ? <Loader2 className="animate-spin" size={16} /> : (

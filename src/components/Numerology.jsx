@@ -174,7 +174,7 @@ const Numerology = () => {
 
                     <button 
                         onClick={handleCalculate}
-                        className={`px-6 sm:px-8 py-2.5 sm:py-3 md:py-3.5 lg:py-4 rounded-xl text-sm sm:text-base md:text-xl lg:text-2xl font-bold shadow-md transition-all active:scale-95 w-auto min-w-[160px] sm:min-w-[190px] md:min-w-[200px] order-2 md:order-none ${isDarkMode ? 'bg-white text-black hover:bg-[#f0fe4f] hover:text-black shadow-white/10 hover:shadow-gold/20' : 'bg-[#A30000] text-white hover:bg-white hover:text-[#A30000]'}`}
+                        className={`px-6 sm:px-8 py-2.5 sm:py-3 md:py-3.5 lg:py-4 rounded-xl text-sm sm:text-base md:text-xl lg:text-2xl font-bold shadow-md transition-all active:scale-95 w-auto min-w-[160px] sm:min-w-[190px] md:min-w-[200px] order-2 md:order-none border border-transparent ${isDarkMode ? 'bg-white text-black hover:bg-[#f0fe4f] hover:text-black shadow-white/10 hover:shadow-gold/20' : 'bg-[#a30000] text-white hover:bg-white hover:text-[#a30000] hover:border-[#a30000]'}`}
                     >
                         Calculate
                     </button>
@@ -241,7 +241,10 @@ const Numerology = () => {
                             </AnimatePresence>
 
                             {/* Bottom Description Box */}
-                            <div className={`rounded-[10px] p-2 sm:p-3 md:p-3.5 text-[8px] sm:text-[10px] md:text-xs leading-relaxed z-10 mt-2.5 sm:mt-3 md:mt-4 flex-1 flex items-center shadow-lg ${isDarkMode ? 'text-white bg-transparent border-[0.5px] border-white' : 'text-white bg-black border border-black'}`}>
+                            <div
+                                className={`rounded-[10px] p-2 sm:p-3 md:p-3.5 text-[8px] sm:text-[10px] md:text-xs leading-relaxed z-10 mt-2.5 sm:mt-3 md:mt-4 flex-1 flex items-center shadow-lg ${isDarkMode ? 'text-white bg-[#17202A] border-[0.5px] border-white' : 'text-black bg-[#f5f5dd] border border-[#A30000]/30'}`}
+                                style={{ backgroundColor: isDarkMode ? '#17202A' : '#f5f5dd' }}
+                            >
                                 <p className="text-justify w-full m-0">{card.desc}</p>
                             </div>
                             

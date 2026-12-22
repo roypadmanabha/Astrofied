@@ -355,8 +355,8 @@ body::-webkit-scrollbar-thumb,
   -ms-user-select: none;
 }
 
-/* Allow selection in inputs and textareas */
-input, textarea {
+/* Allow selection in inputs, selects and textareas */
+input, textarea, select {
   user-select: text !important;
   -webkit-user-select: text !important;
   -moz-user-select: text !important;
@@ -394,80 +394,81 @@ img {
   animation-play-state: paused !important;
 }
 
-/* Global Light Mode Button Gradient Overrides */
-.light button[class*="bg-[#A30000]"]:not([class*="bg-transparent"]):not(.testimonial-nav-btn):not(.journals-explore-btn):not(.pricing-card-btn),
-.light button[class*="bg-[#FF3B30]"]:not([class*="bg-transparent"]):not(.testimonial-nav-btn):not(.journals-explore-btn):not(.pricing-card-btn),
-.light button[class*="border-[#A30000]"]:not([class*="bg-transparent"]):not(.testimonial-nav-btn):not(.journals-explore-btn):not(.pricing-card-btn),
-.light button[class*="from-black"]:not([class*="bg-transparent"]):not(.testimonial-nav-btn):not(.journals-explore-btn):not(.pricing-card-btn) {
-  background: linear-gradient(to right, #000000, #FF0000) !important;
+/* Global Light Mode Button Overrides */
+.light button[class*="bg-[#A30000]"]:not([class*="bg-transparent"]):not(.testimonial-nav-btn):not(.journals-explore-btn):not(.pricing-card-btn):not(.kundali-generate-btn):not(.scroll-top-btn),
+.light button[class*="bg-[#FF3B30]"]:not([class*="bg-transparent"]):not(.testimonial-nav-btn):not(.journals-explore-btn):not(.pricing-card-btn):not(.kundali-generate-btn):not(.scroll-top-btn),
+.light button[class*="border-[#A30000]"]:not([class*="bg-transparent"]):not(.testimonial-nav-btn):not(.journals-explore-btn):not(.pricing-card-btn):not(.kundali-generate-btn):not(.scroll-top-btn),
+.light button[class*="from-black"]:not([class*="bg-transparent"]):not(.testimonial-nav-btn):not(.journals-explore-btn):not(.pricing-card-btn):not(.kundali-generate-btn):not(.scroll-top-btn) {
+  background: #a30000 !important;
   color: #ffffff !important;
-  border: none !important;
-  transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out !important;
+  border: 1px solid transparent !important;
+  transition: background-color 0.25s ease-in-out, color 0.25s ease-in-out, border-color 0.25s ease-in-out, transform 0.2s ease-in-out !important;
 }
 
-.light button[class*="bg-[#A30000]"]:not([class*="bg-transparent"]):not(.testimonial-nav-btn):not(.journals-explore-btn):not(.pricing-card-btn):hover,
-.light button[class*="bg-[#FF3B30]"]:not([class*="bg-transparent"]):not(.testimonial-nav-btn):not(.journals-explore-btn):not(.pricing-card-btn):hover,
-.light button[class*="border-[#A30000]"]:not([class*="bg-transparent"]):not(.testimonial-nav-btn):not(.journals-explore-btn):not(.pricing-card-btn):hover,
-.light button[class*="from-black"]:not([class*="bg-transparent"]):not(.testimonial-nav-btn):not(.journals-explore-btn):not(.pricing-card-btn):hover {
-  opacity: 0.9 !important;
+.light button[class*="bg-[#A30000]"]:not([class*="bg-transparent"]):not(.testimonial-nav-btn):not(.journals-explore-btn):not(.pricing-card-btn):not(.kundali-generate-btn):not(.scroll-top-btn):hover:not(:disabled),
+.light button[class*="bg-[#FF3B30]"]:not([class*="bg-transparent"]):not(.testimonial-nav-btn):not(.journals-explore-btn):not(.pricing-card-btn):not(.kundali-generate-btn):not(.scroll-top-btn):hover:not(:disabled),
+.light button[class*="border-[#A30000]"]:not([class*="bg-transparent"]):not(.testimonial-nav-btn):not(.journals-explore-btn):not(.pricing-card-btn):not(.kundali-generate-btn):not(.scroll-top-btn):hover:not(:disabled),
+.light button[class*="from-black"]:not([class*="bg-transparent"]):not(.testimonial-nav-btn):not(.journals-explore-btn):not(.pricing-card-btn):not(.kundali-generate-btn):not(.scroll-top-btn):hover:not(:disabled) {
+  background: #ffffff !important;
+  color: #a30000 !important;
+  border: 1px solid #a30000 !important;
+  opacity: 1 !important;
 }
 
 /* Custom Light Mode Explore Button */
 .explore-btn-light {
-  background: transparent !important;
+  background-color: transparent !important;
+  color: #a30000 !important;
   border: 1px solid #000000 !important;
   position: relative;
   overflow: hidden;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transition: background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
-.explore-btn-light span {
-  background: linear-gradient(to right, #000000, #FF0000);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+.explore-btn-light span,
+.explore-btn-light .brand-text {
+  background: transparent !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: inherit !important;
+  transition: color 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .explore-btn-light:hover {
-  background: linear-gradient(to right, #000000, #FF0000) !important;
-  border-color: #000000 !important;
-}
-
-.explore-btn-light:hover span,
-.explore-btn-light:hover .brand-text {
-  background: none !important;
-  -webkit-background-clip: border-box !important;
-  background-clip: border-box !important;
-  -webkit-text-fill-color: #ffffff !important;
+  background-color: #a30000 !important;
   color: #ffffff !important;
+  border-color: #a30000 !important;
 }
 
 /* Custom Light Mode Book a Consultation Button */
 .consultation-btn-light {
-  background: linear-gradient(to right, #000000, #FF0000) !important;
-  border: 1px solid #000000 !important;
+  background-color: #a30000 !important;
+  border: 1px solid #a30000 !important;
   position: relative;
   overflow: hidden;
   color: #ffffff !important;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  transition: background-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .consultation-btn-light span {
-  background: #ffffff;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: #ffffff;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
+  transition: color 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .consultation-btn-light:hover {
-  background: transparent !important;
+  background-color: transparent !important;
+  color: #a30000 !important;
   border-color: #000000 !important;
-}
-
-.consultation-btn-light:hover span {
-  background: linear-gradient(to right, #000000, #FF0000);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 
 /* Custom Dark Mode Explore Button */
@@ -525,31 +526,47 @@ body.dark .explore-btn-dark:hover .brand-text {
 
 /* Custom Journals Explore Button Transition Override */
 .light button.journals-explore-btn {
-  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  background: #a30000 !important;
+  color: #ffffff !important;
+  border: 1px solid transparent !important;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.light button.journals-explore-btn:hover {
+  background: #ffffff !important;
+  color: #a30000 !important;
+  border: 1px solid #a30000 !important;
+  opacity: 1 !important;
 }
 
 /* Custom Pricing Card Button Transition Override */
 .light button.pricing-card-btn {
-  background: linear-gradient(to right, #000000, #FF0000) !important;
+  background: #a30000 !important;
   color: #ffffff !important;
-  border: none !important;
-  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  border: 1px solid transparent !important;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
 .light button.pricing-card-btn:hover {
-  opacity: 0.9 !important;
+  background: #ffffff !important;
+  color: #a30000 !important;
+  border: 1px solid #a30000 !important;
+  opacity: 1 !important;
 }
 
-/* Custom Testimonials Navigation Button Gradient in Light Mode */
+/* Custom Testimonials Navigation Button in Light Mode */
 .light button.testimonial-nav-btn {
-  background: linear-gradient(to right, #000000, #FF0000) !important;
+  background: #a30000 !important;
   color: #ffffff !important;
-  border: none !important;
+  border: 1px solid transparent !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 }
 
 .light button.testimonial-nav-btn:hover:not(:disabled) {
-  opacity: 0.9 !important;
+  background: #ffffff !important;
+  color: #a30000 !important;
+  border: 1px solid #a30000 !important;
+  opacity: 1 !important;
 }
 
 /* Force Numerology Output Numbers to Nunito Rounded in Light and Dark Mode */
@@ -651,11 +668,19 @@ img {
   border-top: 1px solid rgba(255, 255, 255, 0.15);
 }
 
+.newsfied-rich-content.light-mode blockquote {
+  border-left-color: #A30000;
+}
+
 .newsfied-rich-content a {
   color: #FF0000;
   text-decoration: underline;
   text-underline-offset: 2px;
   font-weight: 600;
+}
+
+.newsfied-rich-content.light-mode a {
+  color: #A30000;
 }
 
 .newsfied-rich-content mark {

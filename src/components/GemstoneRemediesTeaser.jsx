@@ -150,12 +150,13 @@ export default function GemstoneRemediesTeaser() {
               <button
                 disabled={isRedirecting}
                 onClick={handleGemstoneRedirect}
-                className={`w-auto min-w-[200px] sm:min-w-[240px] py-2.5 sm:py-3.5 px-6 sm:px-8 text-sm sm:text-base md:text-lg font-bold rounded-xl transition-all duration-300 ease-in-out hover:scale-105 active:scale-95 shadow-md font-['Nunito'] flex items-center justify-center gap-2 cursor-pointer
+                className={`w-auto min-w-[200px] sm:min-w-[240px] py-2.5 sm:py-3.5 px-6 sm:px-8 text-sm sm:text-base md:text-lg font-normal rounded-xl transition-all duration-300 ease-in-out hover:scale-105 active:scale-95 shadow-md font-mulish flex items-center justify-center gap-2 cursor-pointer
                   ${isDarkMode
                     ? 'bg-white text-black hover:bg-[#f0fe4f] hover:text-black shadow-white/10 hover:shadow-gold/20'
-                    : 'bg-gradient-to-r from-black to-[#A91B0D] text-white hover:opacity-90'
+                    : 'bg-[#a30000] text-white border border-transparent hover:bg-white hover:text-[#a30000] hover:border-[#a30000]'
                   }
                 `}
+                style={{ fontFamily: '"Mulish", sans-serif', fontWeight: 400 }}
               >
                 {isRedirecting ? (
                   <>

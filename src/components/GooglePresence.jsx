@@ -139,7 +139,7 @@ export default function GooglePresence() {
                   className={`w-full sm:max-w-xs py-3.5 px-6 text-sm sm:text-base font-bold rounded-[10px] transition-all duration-300 hover:scale-105 active:scale-95 shadow-xl font-['Nunito'] flex items-center justify-center gap-2 cursor-pointer uppercase tracking-wider
                     ${isDarkMode
                       ? 'bg-white text-black hover:bg-[#f0fe4f] hover:text-black shadow-white/10 hover:shadow-gold/20'
-                      : 'bg-gradient-to-r from-black to-[#A91B0D] text-white hover:opacity-90'
+                      : 'bg-[#a30000] text-white border border-transparent hover:bg-white hover:text-[#a30000] hover:border-[#a30000]'
                     }
                   `}
                 >

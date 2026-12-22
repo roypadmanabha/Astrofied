@@ -93,10 +93,10 @@ export default function WhatsAppButton() {
               whileHover={{ scale: 1.12, y: -2 }}
               whileTap={{ scale: 0.92 }}
               transition={{ duration: 0.2, ease: 'easeOut' }}
-              className={`w-9 h-9 min-[380px]:w-10 min-[380px]:h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full flex items-center justify-center cursor-pointer transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 ${
+              className={`scroll-top-btn w-9 h-9 min-[380px]:w-10 min-[380px]:h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full flex items-center justify-center cursor-pointer transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 ${
                 isDarkMode
                   ? 'bg-[#141416]/90 backdrop-blur-md text-[#f0fe4f] border border-[#f0fe4f]/40 shadow-lg shadow-black/50 hover:bg-[#f0fe4f] hover:text-black hover:border-[#f0fe4f] hover:shadow-[0_0_20px_rgba(240,254,79,0.45)] focus:ring-[#f0fe4f] focus:ring-offset-[#0a0a0a]'
-                  : 'bg-[#f5f5dd]/95 backdrop-blur-md text-[#A30000] border border-[#A30000]/30 shadow-lg shadow-[#A30000]/15 hover:bg-gradient-to-r hover:from-black hover:to-[#FF0000] hover:text-white hover:border-transparent hover:shadow-[0_4px_16px_rgba(163,0,0,0.3)] focus:ring-[#A30000] focus:ring-offset-white'
+                  : 'bg-[#a30000] text-white border border-transparent shadow-lg shadow-[#a30000]/25 hover:opacity-90 hover:shadow-[0_4px_16px_rgba(163,0,0,0.35)] focus:ring-[#a30000] focus:ring-offset-white'
               }`}
             >
               <ChevronUp className="w-4.5 h-4.5 min-[380px]:w-5 min-[380px]:h-5 sm:w-5.5 sm:h-5.5 md:w-6 md:h-6 stroke-[2.75]" />

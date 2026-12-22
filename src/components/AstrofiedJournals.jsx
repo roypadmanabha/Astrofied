@@ -137,7 +137,7 @@ const JournalCard = ({ journal, idx, isLast, isDarkMode, handleDownload, searchQ
               className={`font-bold py-1.5 px-2 sm:py-2.5 sm:px-6 md:py-3.5 md:px-8 rounded sm:rounded-md md:rounded-lg shadow-md md:shadow-lg transition-all hover:scale-105 active:scale-95 text-[9px] sm:text-sm md:text-base w-full lg:w-auto min-w-0 md:min-w-[200px]
                 ${isDarkMode
                   ? 'bg-[#A30000] hover:bg-white hover:text-[#A30000] text-white'
-                  : 'bg-gradient-to-r from-black to-red-600 text-white hover:opacity-90'
+                  : 'bg-[#a30000] text-white border border-transparent hover:bg-white hover:text-[#a30000] hover:border-[#a30000]'
                 }`}
             >
               Download PDF
@@ -678,7 +678,7 @@ const AstrofiedJournals = () => {
                     className={`w-auto min-w-[200px] sm:min-w-[240px] py-2.5 sm:py-3.5 px-6 sm:px-8 text-sm sm:text-base lg:text-xl font-normal rounded-xl lg:rounded-2xl transition-all duration-300 hover:scale-105 active:scale-95 shadow-md font-['Nunito'] journals-explore-btn cursor-pointer
                   ${isDarkMode
                         ? 'bg-white text-black hover:bg-[#f0fe4f] hover:text-black shadow-white/10 hover:shadow-gold/20'
-                        : 'bg-gradient-to-r from-black to-red-600 text-white shadow-none hover:opacity-90'
+                        : 'bg-[#a30000] text-white border border-transparent shadow-none hover:bg-white hover:text-[#a30000] hover:border-[#a30000]'
                       }
                 `}
                   >

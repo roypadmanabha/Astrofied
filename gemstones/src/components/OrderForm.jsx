@@ -738,61 +738,6 @@ export default function OrderForm({ onSubmitSuccess }) {
       }`}
     >
       <div className="container mx-auto px-4 md:px-12 max-w-6xl">
-
-        {/* Purchase Mode Selector Tabs */}
-        <div className="flex justify-center mb-6 sm:mb-12">
-          <LayoutGroup id="purchaseModeTabs">
-            <div
-              className={`relative grid grid-cols-2 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl border shadow-sm w-full max-w-[220px] sm:max-w-sm ${
-                isDarkMode
-                  ? 'bg-white/5 backdrop-blur-md border-[#f0fe4f]/30'
-                  : 'bg-[#f5f5dd] border-[#E5DFC2]'
-              }`}
-            >
-              <button
-                type="button"
-                onClick={() => setFormPurchaseMode('online')}
-                className={`relative z-10 py-1.5 sm:py-3 rounded-lg sm:rounded-xl font-bold text-xs sm:text-base font-mulish transition-colors duration-300 flex items-center justify-center cursor-pointer select-none ${
-                  formPurchaseMode === 'online'
-                    ? (isDarkMode ? 'text-black' : 'text-white')
-                    : (isDarkMode ? 'text-gray-300 hover:text-white' : 'text-[#555555] hover:text-black')
-                }`}
-              >
-                <span>Online</span>
-                {formPurchaseMode === 'online' && (
-                  <motion.div
-                    layoutId="activeTabPill"
-                    className={`absolute inset-0 rounded-lg sm:rounded-xl shadow-md -z-10 ${
-                      isDarkMode ? 'bg-[#f0fe4f]' : 'bg-[#D10000]'
-                    }`}
-                    transition={{ type: "spring", stiffness: 500, damping: 35, mass: 0.8 }}
-                  />
-                )}
-              </button>
-              <button
-                type="button"
-                onClick={() => setFormPurchaseMode('offline')}
-                className={`relative z-10 py-1.5 sm:py-3 rounded-lg sm:rounded-xl font-bold text-xs sm:text-base font-mulish transition-colors duration-300 flex items-center justify-center cursor-pointer select-none ${
-                  formPurchaseMode === 'offline'
-                    ? (isDarkMode ? 'text-black' : 'text-white')
-                    : (isDarkMode ? 'text-gray-300 hover:text-white' : 'text-[#555555] hover:text-black')
-                }`}
-              >
-                <span>Offline</span>
-                {formPurchaseMode === 'offline' && (
-                  <motion.div
-                    layoutId="activeTabPill"
-                    className={`absolute inset-0 rounded-lg sm:rounded-xl shadow-md -z-10 ${
-                      isDarkMode ? 'bg-[#f0fe4f]' : 'bg-[#D10000]'
-                    }`}
-                    transition={{ type: "spring", stiffness: 500, damping: 35, mass: 0.8 }}
-                  />
-                )}
-              </button>
-            </div>
-          </LayoutGroup>
-        </div>
-
         <div className="flex flex-col lg:flex-row gap-x-8 xl:gap-x-16 gap-y-6 sm:gap-y-12 items-start lg:items-center justify-between">
 
           {/* Left Column: Heading Text */}
@@ -830,18 +775,75 @@ export default function OrderForm({ onSubmitSuccess }) {
             </div>
           </motion.div>
 
-          {/* Right Column: Form Panel Card */}
+          {/* Right Column: Purchase Mode Toggle + Form Panel Card */}
           <motion.div
             initial={{ opacity: 0, x: 10 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-50px" }}
             transition={{ duration: 0.4, ease: "easeOut" }}
-            className={`w-full lg:w-6/12 rounded-2xl sm:rounded-3xl border p-4 sm:p-8 md:p-10 shadow-xl ${
-              isDarkMode
-                ? 'bg-black/60 backdrop-blur-xl border-[#f0fe4f]/25 shadow-black/50'
-                : 'bg-[#f5f5dd] border-[#E5DFC2] shadow-black/[0.03]'
-            }`}
+            className="w-full lg:w-6/12 flex flex-col"
           >
+            {/* Purchase Mode Selector Tabs */}
+            <div className="flex justify-center mb-4 sm:mb-6">
+              <LayoutGroup id="purchaseModeTabs">
+                <div
+                  className={`relative grid grid-cols-2 p-1 sm:p-1.5 rounded-xl sm:rounded-2xl border shadow-sm w-full max-w-[220px] sm:max-w-sm ${
+                    isDarkMode
+                      ? 'bg-white/5 backdrop-blur-md border-[#f0fe4f]/30'
+                      : 'bg-[#f5f5dd] border-[#E5DFC2]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setFormPurchaseMode('online')}
+                    className={`relative z-10 py-1.5 sm:py-3 rounded-lg sm:rounded-xl font-bold text-xs sm:text-base font-mulish transition-colors duration-300 flex items-center justify-center cursor-pointer select-none ${
+                      formPurchaseMode === 'online'
+                        ? (isDarkMode ? 'text-black' : 'text-white')
+                        : (isDarkMode ? 'text-gray-300 hover:text-white' : 'text-[#555555] hover:text-black')
+                    }`}
+                  >
+                    <span>Online</span>
+                    {formPurchaseMode === 'online' && (
+                      <motion.div
+                        layoutId="activeTabPill"
+                        className={`absolute inset-0 rounded-lg sm:rounded-xl shadow-md -z-10 ${
+                          isDarkMode ? 'bg-[#f0fe4f]' : 'bg-[#D10000]'
+                        }`}
+                        transition={{ type: "spring", stiffness: 500, damping: 35, mass: 0.8 }}
+                      />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFormPurchaseMode('offline')}
+                    className={`relative z-10 py-1.5 sm:py-3 rounded-lg sm:rounded-xl font-bold text-xs sm:text-base font-mulish transition-colors duration-300 flex items-center justify-center cursor-pointer select-none ${
+                      formPurchaseMode === 'offline'
+                        ? (isDarkMode ? 'text-black' : 'text-white')
+                        : (isDarkMode ? 'text-gray-300 hover:text-white' : 'text-[#555555] hover:text-black')
+                    }`}
+                  >
+                    <span>Offline</span>
+                    {formPurchaseMode === 'offline' && (
+                      <motion.div
+                        layoutId="activeTabPill"
+                        className={`absolute inset-0 rounded-lg sm:rounded-xl shadow-md -z-10 ${
+                          isDarkMode ? 'bg-[#f0fe4f]' : 'bg-[#D10000]'
+                        }`}
+                        transition={{ type: "spring", stiffness: 500, damping: 35, mass: 0.8 }}
+                      />
+                    )}
+                  </button>
+                </div>
+              </LayoutGroup>
+            </div>
+
+            <div
+              className={`w-full rounded-2xl sm:rounded-3xl border p-4 sm:p-8 md:p-10 shadow-xl ${
+                isDarkMode
+                  ? 'bg-black/60 backdrop-blur-xl border-[#f0fe4f]/25 shadow-black/50'
+                  : 'bg-[#f5f5dd] border-[#E5DFC2] shadow-black/[0.03]'
+              }`}
+            >
             <form onSubmit={handleSubmit} className="flex flex-col gap-4 sm:gap-5 font-mulish">
 
               {/* Payment Type */}
@@ -1349,6 +1351,7 @@ export default function OrderForm({ onSubmitSuccess }) {
               </button>
 
             </form>
+            </div>
           </motion.div>
 
         </div>

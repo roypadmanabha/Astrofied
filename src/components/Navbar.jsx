@@ -27,7 +27,7 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isA
     const leaveAcademyToUrl = (hashValue = '') => {
         if (typeof window === 'undefined') return false;
         const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
-        if (path === '/academy' || path.endsWith('/academy')) {
+        if (path === '/academy' || path.endsWith('/academy') || path.includes('/academy/')) {
             const targetUrl = hashValue && hashValue !== '#' ? `/${hashValue}` : '/';
             window.history.pushState({}, '', targetUrl);
             window.dispatchEvent(new PopStateEvent('popstate'));
@@ -41,7 +41,8 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isA
 
     const isAcademyRoute = !!isAcademy || (typeof window !== 'undefined' && (
         window.location.pathname.toLowerCase().replace(/\/+$/, '') === '/academy' ||
-        window.location.pathname.toLowerCase().replace(/\/+$/, '').endsWith('/academy')
+        window.location.pathname.toLowerCase().replace(/\/+$/, '').endsWith('/academy') ||
+        window.location.pathname.toLowerCase().replace(/\/+$/, '').includes('/academy/')
     ));
 
     const isExploreRoute = !isAcademyRoute && (!!isExplore || (!!currentHash && (
@@ -87,7 +88,7 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isA
             { name: 'Home', href: '#' },
             { name: 'Courses', href: '#courses' },
             { name: 'Faculty', href: '#faculty' },
-            { name: 'Admissions', href: '#admissions' },
+            { name: 'T&C', href: '#terms-and-conditions' },
             { name: 'About Us', href: '#about-us' },
         ]
         : isExploreRoute
@@ -131,7 +132,7 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isA
                     { name: 'Home', href: '#', icon: Home },
                     { name: 'Courses', href: '#courses', icon: BookOpen },
                     { name: 'Faculty', href: '#faculty', icon: Users },
-                    { name: 'Admissions', href: '#admissions', icon: CheckCircle2 },
+                    { name: 'T&C', href: '#terms-and-conditions', icon: FileText },
                     { name: 'About Us', href: '#about-us', icon: Info },
                 ]
             }
@@ -252,9 +253,14 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isA
                 window.location.hash = cleanHash;
                 window.dispatchEvent(new HashChangeEvent('hashchange'));
             } else {
-                // Already on homepage or Academy page: keep current pathname & scroll smoothly
+                // Already on homepage or Academy route: keep/switch to Academy hub & scroll smoothly
+                const currentPath = typeof window !== 'undefined' ? window.location.pathname.toLowerCase().replace(/\/+$/, '') : '';
+                const wasAcademySubpage = currentPath.includes('/academy/');
                 const targetUrl = isAcademyRoute ? `/academy${cleanHash}` : cleanHash;
                 window.history.pushState(null, '', targetUrl);
+                if (wasAcademySubpage) {
+                    window.dispatchEvent(new PopStateEvent('popstate'));
+                }
 
                 const scrollToElement = () => {
                     document.body.style.overflow = '';
@@ -280,7 +286,7 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isA
                 };
 
                 scrollToElement();
-                setTimeout(scrollToElement, 60);
+                setTimeout(scrollToElement, wasAcademySubpage ? 140 : 60);
             }
         } else {
             window.location.href = targetHref;

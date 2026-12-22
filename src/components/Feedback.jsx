@@ -656,8 +656,8 @@ export default function Feedback() {
                                     type="submit"
                                     className={`w-full py-3 sm:py-3.5 rounded-xl font-bold text-sm sm:text-base flex justify-center items-center gap-2 transition-all shadow-lg ${(status === 'loading' || Object.values(errors).some(e => e)) ? 'opacity-50 cursor-not-allowed grayscale' : ''
                                         } ${isDarkMode
-                                            ? 'bg-white text-black hover:bg-[#f0fe4f] hover:text-black shadow-white/10 hover:shadow-gold/20'
-                                            : 'bg-[#A30000] text-white hover:bg-white hover:text-[#A30000] shadow-[#A30000]/30'
+                                            ? 'bg-white text-black border border-transparent hover:bg-[#f0fe4f] hover:text-black shadow-white/10 hover:shadow-gold/20'
+                                            : 'bg-[#a30000] text-white border border-transparent hover:bg-white hover:text-[#a30000] hover:border-[#a30000] shadow-[#A30000]/30'
                                         }`}
                                 >
                                     {status === 'loading' ? 'Processing...' : 'Send Feedback'}
