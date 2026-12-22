@@ -181,16 +181,16 @@ function computeAccurateCountdowns() {
   }
 }
 
-// Real API Layer fetching from Node.js Swiss Ephemeris engine
+// Real API Layer fetching from optional backend engine; uses client-side calculation directly otherwise
 class PanchangAPI {
   static async fetchCurrentData() {
+    const apiUrl = import.meta.env.VITE_API_URL;
+    if (!apiUrl) return null;
     try {
-      const apiUrl = import.meta.env.VITE_API_URL || 'https://astrofied-production.up.railway.app';
       const response = await fetch(`${apiUrl}/api/panchang?date=${new Date().toISOString()}`);
-      if (!response.ok) throw new Error('Failed to fetch panchang');
+      if (!response.ok) return null;
       return await response.json();
-    } catch (error) {
-      console.error('Backend API unavailable, using client-side calculation:', error.message);
+    } catch {
       return null;
     }
   }
