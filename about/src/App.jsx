@@ -16,6 +16,8 @@ import logo from './assets/logo.webp';
 import prasantaImg from './assets/Astrologer Prasanta Chakraborty.webp';
 import padmanabhaImg from './assets/virat.webp';
 import ProtectedCanvasImage from './components/ProtectedCanvasImage';
+import { FestiveEmblem, FestiveWordmark } from '../../src/components/FestiveBrandLogo';
+import FestiveSantaFlyby from '../../src/components/FestiveSantaFlyby';
 
 function MainContent() {
   const [scrolled, setScrolled] = useState(false);
@@ -348,16 +350,19 @@ If you have any questions regarding this Privacy Policy or how your data is hand
             className="flex items-center gap-1.5 sm:gap-2 cursor-pointer"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
-            <ProtectedCanvasImage
-              src={logo}
-              alt="Astrofied"
-              className="w-8 h-8 sm:w-10 sm:h-10 object-contain"
-              style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply' }}
-            />
+            <FestiveEmblem className="w-8 h-8 sm:w-10 sm:h-10">
+              <ProtectedCanvasImage
+                src={logo}
+                alt="Astrofied"
+                className="w-full h-full object-contain"
+                style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply' }}
+              />
+            </FestiveEmblem>
             <div className="flex items-center gap-1 sm:gap-1.5">
-              <span className="astrofied-brand-text text-lg sm:text-xl md:text-2xl font-bold">
-                Astrofied
-              </span>
+              <FestiveWordmark
+                isDarkMode={isDarkMode}
+                className="text-lg sm:text-xl md:text-2xl font-bold"
+              />
               <span className={`text-lg sm:text-xl md:text-2xl font-mulish font-bold ${isDarkMode ? 'text-white' : 'text-gray-800'}`}>
                 Team
               </span>
@@ -495,16 +500,19 @@ If you have any questions regarding this Privacy Policy or how your data is hand
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                 >
-                  <ProtectedCanvasImage
-                    src={logo}
-                    alt="Astrofied Logo"
-                    className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0"
-                    style={{ mixBlendMode: 'multiply' }}
-                  />
+                  <FestiveEmblem className="w-9 h-9 sm:w-10 sm:h-10">
+                    <ProtectedCanvasImage
+                      src={logo}
+                      alt="Astrofied Logo"
+                      className="w-full h-full object-contain shrink-0"
+                      style={{ mixBlendMode: 'multiply' }}
+                    />
+                  </FestiveEmblem>
                   <div className="flex flex-col">
-                    <span className="text-xl font-nunito font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r leading-tight from-black to-[#FF0000]">
-                      Astrofied
-                    </span>
+                    <FestiveWordmark
+                      isDarkMode={false}
+                      className="text-xl font-extrabold tracking-tight leading-tight"
+                    />
                     <div className="flex items-center gap-1 mt-0.5">
                       <span className="text-[10px] sm:text-[11px] font-semibold font-mulish tracking-tight text-stone-600">
                         Astrologically Verified
@@ -925,6 +933,7 @@ function App() {
   return (
     <ThemeProvider>
       <MainContent />
+      <FestiveSantaFlyby />
     </ThemeProvider>
   );
 }

@@ -4,6 +4,7 @@ import { Home, Gem, ClipboardList, Sun, Moon, X, ChevronRight, CheckCircle2, Pho
 import { useTheme } from '../context/ThemeContext';
 import logo from '../assets/logo.webp';
 import ProtectedCanvasImage from './ProtectedCanvasImage';
+import { FestiveEmblem, FestiveWordmark } from '../../../src/components/FestiveBrandLogo';
 
 export default function Navbar() {
   const { isDarkMode, toggleTheme } = useTheme();
@@ -90,26 +91,21 @@ export default function Navbar() {
                     window.scrollTo({ top: 0, behavior: 'smooth' });
                   }}
                 >
-                  <ProtectedCanvasImage
-                    src={logo}
-                    alt="Astrofied Logo"
-                    className="w-9 h-9 object-contain shrink-0"
-                    style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply' }}
-                  />
+                  <FestiveEmblem className="w-9 h-9">
+                    <ProtectedCanvasImage
+                      src={logo}
+                      alt="Astrofied Logo"
+                      className="w-full h-full object-contain shrink-0"
+                      style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply' }}
+                    />
+                  </FestiveEmblem>
                   <div className="flex flex-col">
                     <span className="inline-flex items-center gap-1.5 text-lg font-nunito tracking-tight leading-tight">
-                      <span
-                        className={`font-nunito bg-clip-text text-transparent bg-gradient-to-r ${
-                          isDarkMode ? 'from-red-600 to-[#f0fe4f]' : 'from-black to-[#A30000]'
-                        }`}
-                        style={{
-                          fontWeight: 700,
-                          WebkitBackgroundClip: 'text',
-                          WebkitTextFillColor: 'transparent',
-                        }}
-                      >
-                        Astrofied
-                      </span>
+                      <FestiveWordmark
+                        isDarkMode={isDarkMode}
+                        lightTone="maroon"
+                        style={{ fontWeight: 700 }}
+                      />
                       <span
                         className={`font-nunito font-bold ${isDarkMode ? 'text-[#f0fe4f]' : 'text-[#FF0000]'}`}
                       >
@@ -223,22 +219,20 @@ export default function Navbar() {
           className="flex items-center gap-0.5 sm:gap-1 cursor-pointer" 
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
         >
-          <ProtectedCanvasImage
-            src={logo}
-            alt="Astrofied Logo"
-            className="h-5 sm:h-6 md:h-8 mr-0 object-contain select-none pointer-events-none"
-            style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply' }}
-          />
+          <FestiveEmblem className="w-5 h-5 sm:w-6 sm:h-6 md:w-8 md:h-8 mr-0.5">
+            <ProtectedCanvasImage
+              src={logo}
+              alt="Astrofied Logo"
+              className="w-full h-full object-contain select-none pointer-events-none"
+              style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply' }}
+            />
+          </FestiveEmblem>
           
           <h1 className="text-base sm:text-xl md:text-2xl font-bold whitespace-nowrap flex items-center gap-1 md:gap-2" style={{ fontFamily: '"Nunito", sans-serif', fontWeight: 700 }}>
-            <span
-              className={`bg-clip-text text-transparent bg-gradient-to-r ${
-                isDarkMode ? 'from-red-600 to-[#f0fe4f]' : 'from-black to-[#FF0000]'
-              }`}
+            <FestiveWordmark
+              isDarkMode={isDarkMode}
               style={{ letterSpacing: '-0.03em' }}
-            >
-              Astrofied
-            </span>
+            />
             <span
               className={isDarkMode ? 'text-[#f0fe4f]' : 'bg-clip-text text-transparent bg-[#FF0000]'}
               style={{ letterSpacing: '-0.03em' }}

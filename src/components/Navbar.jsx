@@ -6,6 +6,7 @@ import { getNewsfiedPosts, subscribeToNewsfied, getInitialPostsSync } from '../l
 
 import logo from '../assets/logo.webp';
 import ProtectedCanvasImage from './ProtectedCanvasImage';
+import { FestiveEmblem, FestiveWordmark } from './FestiveBrandLogo';
 
 export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isAcademy }) {
     const [isOpen, setIsOpen] = useState(false);
@@ -344,35 +345,27 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isA
                                         }
                                     }}
                                 >
-                                    <ProtectedCanvasImage
-                                        src={logo}
-                                        alt="Astrofied Logo"
-                                        fetchPriority="high"
-                                        loading="eager"
-                                        decoding="async"
-                                        className="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0"
-                                        style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply' }}
-                                    />
+                                    <FestiveEmblem className="w-9 h-9 sm:w-10 sm:h-10">
+                                        <ProtectedCanvasImage
+                                            src={logo}
+                                            alt="Astrofied Logo"
+                                            fetchPriority="high"
+                                            loading="eager"
+                                            decoding="async"
+                                            className="w-full h-full object-contain shrink-0"
+                                            style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply' }}
+                                        />
+                                    </FestiveEmblem>
                                     <div className="flex flex-col">
                                         <span className="inline-flex items-center gap-1.5 text-lg sm:text-xl font-nunito force-nunito tracking-tight leading-tight">
-                                            <span 
-                                                className={`font-nunito bg-clip-text text-transparent bg-gradient-to-r ${
-                                                    isDarkMode 
-                                                        ? 'from-red-600 to-[#f0fe4f]' 
-                                                        : 'from-black to-[#A30000]'
-                                                }`}
+                                            <FestiveWordmark
+                                                isDarkMode={isDarkMode}
+                                                lightTone="maroon"
                                                 style={{
                                                     fontWeight: 650,
                                                     fontVariationSettings: "'wght' 650",
-                                                    backgroundImage: isDarkMode
-                                                        ? 'linear-gradient(to right, #dc2626, #f0fe4f)'
-                                                        : 'linear-gradient(to right, #000000, #A30000)',
-                                                    WebkitBackgroundClip: 'text',
-                                                    WebkitTextFillColor: 'transparent',
                                                 }}
-                                            >
-                                                Astrofied
-                                            </span>
+                                            />
                                             {isAcademyRoute && (
                                                 <span
                                                     className={`font-nunito ${isDarkMode ? 'text-[#f0fe4f]' : 'text-[#FF0000]'}`}
@@ -580,12 +573,14 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isA
                             }
                         }}
                     >
-                        <ProtectedCanvasImage
-                            src={logo}
-                            alt="Astrofied Logo"
-                            className="w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 xl:w-12 xl:h-12 object-contain"
-                            style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply', marginRight: '-2px' }}
-                        />
+                        <FestiveEmblem className="w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 xl:w-12 xl:h-12" >
+                            <ProtectedCanvasImage
+                                src={logo}
+                                alt="Astrofied Logo"
+                                className="w-full h-full object-contain"
+                                style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply', marginRight: '-2px' }}
+                            />
+                        </FestiveEmblem>
                         <span
                             className={`${
                                 isAcademyRoute
@@ -593,15 +588,7 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isA
                                     : 'text-2xl sm:text-3xl xl:text-3xl 2xl:text-4xl'
                             } font-nunito force-nunito font-bold tracking-tight whitespace-nowrap inline-flex items-center gap-1.5 sm:gap-2`}
                         >
-                            <span
-                                className={`font-nunito bg-clip-text text-transparent bg-gradient-to-r ${
-                                    isDarkMode 
-                                        ? 'from-red-600 to-[#f0fe4f]' 
-                                        : 'from-black to-[#FF0000]'
-                                }`}
-                            >
-                                Astrofied
-                            </span>
+                            <FestiveWordmark isDarkMode={isDarkMode} className="font-bold" />
                             {isAcademyRoute && (
                                 <span className={`font-nunito ${isDarkMode ? 'text-[#f0fe4f]' : 'text-[#FF0000]'}`}>
                                     Academy

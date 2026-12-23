@@ -4,6 +4,7 @@ import { Phone, Mail, MapPin } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import logo from '../assets/logo.webp';
 import ProtectedCanvasImage from './ProtectedCanvasImage';
+import { FestiveEmblem, FestiveWordmark } from '../../../src/components/FestiveBrandLogo';
 
 export default function Footer({ onOpenLegal }) {
   const { isDarkMode } = useTheme();
@@ -61,21 +62,21 @@ export default function Footer({ onOpenLegal }) {
           {/* Logo Column */}
           <div className="flex flex-col gap-2 md:gap-6 w-full xl:w-auto">
             <div className="flex items-center gap-0">
-              <ProtectedCanvasImage
-                src={logo}
-                alt="Astrofied Logo"
-                className="w-24 h-24 lg:w-32 lg:h-32 object-contain select-none pointer-events-none"
-                style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply', marginRight: '-6px' }}
-                loading="lazy"
+              <FestiveEmblem className="w-24 h-24 lg:w-32 lg:h-32">
+                <ProtectedCanvasImage
+                  src={logo}
+                  alt="Astrofied Logo"
+                  className="w-full h-full object-contain select-none pointer-events-none"
+                  style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply', marginRight: '-6px' }}
+                  loading="lazy"
+                />
+              </FestiveEmblem>
+              <FestiveWordmark
+                as="h4"
+                isDarkMode={isDarkMode}
+                className="text-xl md:text-xl lg:text-3xl"
+                style={{ fontWeight: 700 }}
               />
-              <h4 
-                className={`text-xl md:text-xl lg:text-3xl bg-clip-text text-transparent bg-gradient-to-r ${
-                  isDarkMode ? 'from-red-600 to-[#f0fe4f]' : 'from-black to-[#FF0000]'
-                }`}
-                style={{ color: 'transparent', backgroundClip: 'text', WebkitBackgroundClip: 'text', fontFamily: '"Nunito", sans-serif', fontWeight: 700 }}
-              >
-                Astrofied
-              </h4>
             </div>
           </div>
 

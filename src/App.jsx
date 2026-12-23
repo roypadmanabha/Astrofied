@@ -23,6 +23,8 @@ import WhatsAppButton from './components/WhatsAppButton';
 import ContentProtection from './components/ContentProtection';
 import Newsfied from './components/Newsfied';
 import ProtectedCanvasImage from './components/ProtectedCanvasImage';
+import { FestiveEmblem, FestiveWordmark } from './components/FestiveBrandLogo';
+import FestiveSantaFlyby from './components/FestiveSantaFlyby';
 import { getWhatsAppLink } from './lib/constants';
 
 const LegalModal = lazy(() => import('./components/LegalModal'));
@@ -630,15 +632,24 @@ If you have any questions regarding this Privacy Policy or how your data is hand
               className="w-full xl:w-7/12"
             >
               <div className="flex flex-col sm:flex-row items-center gap-3 mb-6 md:mb-8">
-                <ProtectedCanvasImage
-                  src={logo}
-                  alt="Astrofied Logo"
-                  className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 lg:w-36 xl:w-44 lg:h-36 xl:h-44 object-contain"
-                  style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply' }}
-                  loading="lazy"
-                />
+                <FestiveEmblem className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 lg:w-36 xl:w-44 lg:h-36 xl:h-44">
+                  <ProtectedCanvasImage
+                    src={logo}
+                    alt="Astrofied Logo"
+                    className="w-full h-full object-contain"
+                    style={{ mixBlendMode: isDarkMode ? 'normal' : 'multiply' }}
+                    loading="lazy"
+                  />
+                </FestiveEmblem>
                 <h1 className="text-3xl sm:text-4xl md:text-4xl lg:text-5xl xl:text-7xl font-bold leading-tight">
-                  Why <span className={`bg-clip-text text-transparent bg-gradient-to-r ${isDarkMode ? 'from-red-600 to-yellow-500' : 'from-black to-[#FF0000]'}`} style={{ fontFamily: '"Nunito", sans-serif' }}>Astrofied?</span>
+                  Why{' '}
+                  <FestiveWordmark
+                    isDarkMode={isDarkMode}
+                    darkTone="amber"
+                    suffix="?"
+                    compact
+                    className="font-bold"
+                  />
                 </h1>
               </div>
               <div className="text-base md:text-lg leading-relaxed text-justify opacity-80 whitespace-pre-line font-mulish relative">
@@ -836,6 +847,7 @@ function App() {
   return (
     <ThemeProvider>
       <MainContent />
+      <FestiveSantaFlyby />
     </ThemeProvider>
   );
 }

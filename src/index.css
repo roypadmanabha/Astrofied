@@ -993,3 +993,25 @@ div[contenteditable]:empty:before {
   pointer-events: none;
   display: block;
 }
+
+@keyframes festiveTwinkle {
+  0%, 100% {
+    opacity: 0.78;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+.festive-twinkle {
+  animation: festiveTwinkle 2.4s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-twinkle {
+    animation: none !important;
+  }
+}
