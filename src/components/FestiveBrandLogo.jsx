@@ -1,24 +1,27 @@
 import React, { useEffect, useState, useId } from 'react';
-import { FESTIVAL_IDS, getActiveFestival } from '../lib/festivalTheme';
+import { FESTIVAL_IDS, getActiveFestival, isMainPageRoute } from '../lib/festivalTheme';
 
 /**
- * Subscribes cleanly to the active festival schedule (IST midnight boundaries
- * and optional `?festival=...` URL preview changes).
+ * Subscribes cleanly to the active festival schedule (IST midnight boundaries,
+ * main-page route guard, and optional `?festival=...` URL preview changes).
  */
-export function useActiveFestival() {
-  const [festival, setFestival] = useState(() => getActiveFestival());
+export function useActiveFestival(enabled = true) {
+  const resolve = () => (enabled && isMainPageRoute() ? getActiveFestival() : null);
+  const [festival, setFestival] = useState(resolve);
 
   useEffect(() => {
-    const sync = () => setFestival(getActiveFestival());
+    const sync = () => setFestival(enabled && isMainPageRoute() ? getActiveFestival() : null);
     sync();
 
     window.addEventListener('popstate', sync);
+    window.addEventListener('hashchange', sync);
     const intervalId = window.setInterval(sync, 60_000);
     return () => {
       window.removeEventListener('popstate', sync);
+      window.removeEventListener('hashchange', sync);
       window.clearInterval(intervalId);
     };
-  }, []);
+  }, [enabled]);
 
   return festival;
 }
@@ -68,10 +71,10 @@ function ChristmasTextAHat({ uid }) {
       aria-hidden="true"
       className="pointer-events-none select-none absolute z-20 overflow-visible drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)]"
       style={{
-        width: '0.64em',
-        height: '0.58em',
-        top: '-0.30em',
-        left: '0.01em',
+        width: '0.62em',
+        height: '0.56em',
+        top: '-0.20em',
+        left: '0.02em',
         transform: 'rotate(-14deg)',
         transformOrigin: '45% 85%',
       }}
@@ -114,36 +117,7 @@ function ChristmasTextAHat({ uid }) {
   );
 }
 
-function NewYearEmblemOverlay({ uid }) {
-  return (
-    <>
-      <svg
-        viewBox="0 0 64 64"
-        aria-hidden="true"
-        className="pointer-events-none select-none absolute -top-[14%] -right-[10%] w-[54%] h-[54%] z-20 festive-twinkle drop-shadow-[0_1px_3px_rgba(245,158,11,0.45)]"
-      >
-        <defs>
-          <linearGradient id={`${uid}-ny-gold`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#FEF08A" />
-            <stop offset="55%" stopColor="#F59E0B" />
-            <stop offset="100%" stopColor="#DC2626" />
-          </linearGradient>
-        </defs>
-        {/* Main celebratory 8-point burst */}
-        <path
-          d="M36 6 L39 20 L52 14 L43 26 L56 32 L41 34 L46 47 L35 37 L27 49 L29 35 L16 33 L28 26 L21 15 L32 21 Z"
-          fill={`url(#${uid}-ny-gold)`}
-        />
-        <circle cx="35" cy="28" r="3.4" fill="#FFFFFF" opacity="0.92" />
-        {/* Secondary sparkle */}
-        <path
-          d="M12 10 L13.5 14.5 L18 16 L13.5 17.5 L12 22 L10.5 17.5 L6 16 L10.5 14.5 Z"
-          fill="#FDE047"
-        />
-      </svg>
-    </>
-  );
-}
+
 
 function JanmashtamiEmblemOverlay() {
   return (
@@ -296,58 +270,7 @@ function ChristmasWreathO({ uid }) {
   );
 }
 
-function NewYearStarburstO({ uid }) {
-  return (
-    <svg
-      viewBox="0 0 64 64"
-      aria-hidden="true"
-      className="inline-block align-baseline shrink-0 select-none pointer-events-none overflow-visible"
-      style={{
-        width: '0.82em',
-        height: '0.82em',
-        transform: 'translateY(0.10em)',
-        marginLeft: '0.015em',
-        marginRight: '0.015em',
-      }}
-    >
-      <defs>
-        <linearGradient id={`${uid}-ny-ring`} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#FEF08A" />
-          <stop offset="50%" stopColor="#F59E0B" />
-          <stop offset="100%" stopColor="#DC2626" />
-        </linearGradient>
-      </defs>
-      {/* Golden orbital/celestial ring */}
-      <circle
-        cx="32"
-        cy="32"
-        r="21"
-        fill="none"
-        stroke={`url(#${uid}-ny-ring)`}
-        strokeWidth="8.5"
-      />
-      <circle
-        cx="32"
-        cy="32"
-        r="27"
-        fill="none"
-        stroke="#FDE047"
-        strokeWidth="2.5"
-        strokeDasharray="2 6.5"
-        strokeLinecap="round"
-        className="festive-twinkle"
-      />
-      {/* Sparkling 8-point North Star core */}
-      <path
-        d="M32 16 L34.6 28.4 L47 32 L34.6 35.6 L32 48 L29.4 35.6 L17 32 L29.4 28.4 Z"
-        fill="#FEF08A"
-        stroke="#B45309"
-        strokeWidth="1"
-      />
-      <circle cx="32" cy="32" r="3" fill="#DC2626" />
-    </svg>
-  );
-}
+
 
 function JanmashtamiPeacockO() {
   return (
@@ -406,14 +329,13 @@ function DurgaPujaLotusO() {
  * Wraps the "A" emblem image (`logo.webp`) and renders the current festival's
  * custom proportional SVG decoration on top while keeping layout metrics identical.
  */
-export function FestiveEmblem({ children, className = '' }) {
-  const festival = useActiveFestival();
+export function FestiveEmblem({ children, className = '', enabled = true }) {
+  const festival = useActiveFestival(enabled);
   const uid = useId().replace(/:/g, '');
 
   return (
     <span className={`relative inline-flex items-center justify-center shrink-0 ${className}`}>
       {children}
-      {festival?.id === FESTIVAL_IDS.NEW_YEAR && <NewYearEmblemOverlay uid={uid} />}
       {festival?.id === FESTIVAL_IDS.JANMASHTAMI && <JanmashtamiEmblemOverlay />}
       {festival?.id === FESTIVAL_IDS.DURGA_PUJA && <DurgaPujaEmblemOverlay uid={uid} />}
     </span>
@@ -431,14 +353,15 @@ export function FestiveWordmark({
   className = '',
   style = {},
   suffix = '',
-  compact = false,
+  enabled = true,
   as: Component = 'span',
 }) {
-  const festival = useActiveFestival();
+  const festival = useActiveFestival(enabled);
   const uid = useId().replace(/:/g, '');
   const gradient = getGradientPair(isDarkMode, lightTone, darkTone);
 
   const gradientSpanStyle = (bg) => ({
+    fontFamily: '"Nunito", "Nunito Rounded", sans-serif',
     backgroundImage: bg,
     WebkitBackgroundClip: 'text',
     backgroundClip: 'text',
@@ -449,8 +372,9 @@ export function FestiveWordmark({
   if (!festival) {
     return (
       <Component
-        className={`font-nunito ${className}`}
+        className={`font-nunito force-nunito ${className}`}
         style={{
+          fontFamily: '"Nunito", "Nunito Rounded", sans-serif',
           ...gradientSpanStyle(gradient.full),
           ...style,
         }}
@@ -464,8 +388,6 @@ export function FestiveWordmark({
     switch (festival.id) {
       case FESTIVAL_IDS.CHRISTMAS:
         return <ChristmasWreathO uid={uid} />;
-      case FESTIVAL_IDS.NEW_YEAR:
-        return <NewYearStarburstO uid={uid} />;
       case FESTIVAL_IDS.JANMASHTAMI:
         return <JanmashtamiPeacockO />;
       case FESTIVAL_IDS.DURGA_PUJA:
@@ -477,9 +399,12 @@ export function FestiveWordmark({
 
   return (
     <Component
-      className={`font-nunito inline-flex items-baseline whitespace-nowrap ${className}`}
-      style={style}
-      aria-label={`Astrofied${suffix} (${festival.name}${festival.yearTag ? ` ${festival.yearTag}` : ''})`}
+      className={`font-nunito force-nunito inline-flex items-baseline whitespace-nowrap ${className}`}
+      style={{
+        fontFamily: '"Nunito", "Nunito Rounded", sans-serif',
+        ...style,
+      }}
+      aria-label={`Astrofied${suffix} (${festival.name})`}
     >
       <span className="relative inline-flex items-baseline leading-none">
         {festival.id === FESTIVAL_IDS.CHRISTMAS && <ChristmasTextAHat uid={uid} />}
@@ -487,23 +412,6 @@ export function FestiveWordmark({
       </span>
       {renderFestiveO()}
       <span style={gradientSpanStyle(gradient.right)}>fied{suffix}</span>
-
-      {festival.id === FESTIVAL_IDS.NEW_YEAR && festival.yearTag && !compact && (
-        <span
-          className={`inline-flex items-center justify-center rounded-full font-extrabold uppercase tracking-wider leading-none self-center shrink-0 border ${isDarkMode
-            ? 'bg-[#f0fe4f]/15 border-[#f0fe4f]/65 text-[#f0fe4f] shadow-[0_0_10px_rgba(240,254,79,0.28)]'
-            : 'bg-gradient-to-r from-[#991B1B] to-[#D97706] border-[#FDE047]/60 text-[#FEF9C3] shadow-sm'
-            }`}
-          style={{
-            fontSize: '0.35em',
-            padding: '0.26em 0.55em',
-            marginLeft: '0.28em',
-            WebkitTextFillColor: isDarkMode ? '#f0fe4f' : '#FEF9C3',
-          }}
-        >
-          {festival.yearTag}
-        </span>
-      )}
     </Component>
   );
 }

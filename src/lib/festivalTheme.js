@@ -5,14 +5,13 @@
  * date ranges to `FESTIVAL_SCHEDULE`, then add matching vector artwork in
  * `FestiveBrandLogo.jsx`.
  *
- * Supports URL preview override via `?festival=<id>` (e.g. `?festival=christmas`,
- * `?festival=new-year`, `?festival=janmashtami`, `?festival=durga-puja`, or
+ * Supports optional URL preview override via `?festival=<id>` (e.g.
+ * `?festival=christmas`, `?festival=janmashtami`, `?festival=durga-puja`, or
  * `?festival=default` to force the standard logo).
  */
 
 export const FESTIVAL_IDS = {
   CHRISTMAS: 'christmas',
-  NEW_YEAR: 'new-year',
   JANMASHTAMI: 'janmashtami',
   DURGA_PUJA: 'durga-puja',
 };
@@ -21,22 +20,13 @@ export const FESTIVAL_SCHEDULE = [
   {
     id: FESTIVAL_IDS.CHRISTMAS,
     name: 'Christmas',
+    enabled: false,
     type: 'annual-range',
-    // Active up through 27 Dec every year
+    // Disabled by user request to keep the official Astrofied logo active
     startMonth: 12,
     startDay: 20,
     endMonth: 12,
     endDay: 27,
-  },
-  {
-    id: FESTIVAL_IDS.NEW_YEAR,
-    name: 'New Year',
-    type: 'annual-wrap-range',
-    // Active 28 Dec through 5 Jan every year (e.g. 28 Dec 2026 -> 5 Jan 2027)
-    startMonth: 12,
-    startDay: 28,
-    endMonth: 1,
-    endDay: 5,
   },
   {
     id: FESTIVAL_IDS.JANMASHTAMI,
@@ -100,16 +90,13 @@ function getPreviewOverride() {
     const raw = (params.get('festival') || '').trim().toLowerCase();
     if (!raw) return null;
     if (raw === 'default' || raw === 'none' || raw === 'off') {
-      return { id: null, label: 'Default', yearTag: null };
+      return { id: null, label: 'Default' };
     }
     const valid = FESTIVAL_SCHEDULE.find((item) => item.id === raw);
     if (valid) {
-      const { year, month } = getIstDateParts();
-      const nyYear = month === 12 ? year + 1 : month === 1 ? year : year + 1;
       return {
         id: valid.id,
         name: valid.name,
-        yearTag: valid.id === FESTIVAL_IDS.NEW_YEAR ? String(nyYear) : null,
       };
     }
   } catch {
@@ -119,22 +106,43 @@ function getPreviewOverride() {
 }
 
 function matchesEntry(entry, { month, day, iso }) {
+  if (entry.enabled === false) return false;
   if (entry.type === 'annual-range') {
     const mmdd = month * 100 + day;
     const start = entry.startMonth * 100 + entry.startDay;
     const end = entry.endMonth * 100 + entry.endDay;
     return mmdd >= start && mmdd <= end;
   }
-  if (entry.type === 'annual-wrap-range') {
-    const mmdd = month * 100 + day;
-    const start = entry.startMonth * 100 + entry.startDay;
-    const end = entry.endMonth * 100 + entry.endDay;
-    return mmdd >= start || mmdd <= end;
-  }
   if (entry.type === 'exact-ranges' && Array.isArray(entry.ranges)) {
     return entry.ranges.some((r) => iso >= r.start && iso <= r.end);
   }
   return false;
+}
+
+/**
+ * Returns true strictly on the main Astrofied homepage (and its anchor sections),
+ * returning false on Explore, Academy, Admin, or any other sub-page/new route.
+ */
+export function isMainPageRoute() {
+  if (typeof window === 'undefined') return false;
+  const path = (window.location.pathname || '/').toLowerCase().replace(/\/+$/, '') || '/';
+  if (path !== '/' && path !== '/index.html') return false;
+
+  const hash = (window.location.hash || '').toLowerCase();
+  if (
+    hash.startsWith('#explore') ||
+    hash.startsWith('#admin') ||
+    hash.startsWith('#academy') ||
+    hash.startsWith('#political') ||
+    hash.startsWith('#rashifal') ||
+    hash.startsWith('#weekly-rashifal') ||
+    hash.startsWith('#forecasts') ||
+    hash.startsWith('#whats-going-to-happen') ||
+    hash.startsWith('#transit')
+  ) {
+    return false;
+  }
+  return true;
 }
 
 /**
@@ -151,11 +159,8 @@ export function getActiveFestival(now = new Date()) {
   const match = FESTIVAL_SCHEDULE.find((entry) => matchesEntry(entry, parts));
   if (!match) return null;
 
-  const celebrationYear = parts.month === 12 ? parts.year + 1 : parts.year;
-
   return {
     id: match.id,
     name: match.name,
-    yearTag: match.id === FESTIVAL_IDS.NEW_YEAR ? String(celebrationYear) : null,
   };
 }

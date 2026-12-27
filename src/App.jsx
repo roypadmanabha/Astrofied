@@ -824,7 +824,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
 
       {/* FAQs Section */}
       <FAQs />
-      <Footer onOpenLegal={openLegalModal} />
+      <Footer onOpenLegal={openLegalModal} allowFestive />
       <Suspense fallback={null}>
         <LegalModal
           isOpen={legalModal.isOpen}
@@ -837,6 +837,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
           onClose={() => setIsDetailsModalOpen(false)}
         />
       </Suspense>
+      <FestiveSantaFlyby />
       <WhatsAppButton />
       <ContentProtection />
     </div>
@@ -847,7 +848,6 @@ function App() {
   return (
     <ThemeProvider>
       <MainContent />
-      <FestiveSantaFlyby />
     </ThemeProvider>
   );
 }

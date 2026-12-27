@@ -10,7 +10,6 @@ import OrderForm from './components/OrderForm';
 import PaymentConfirmation from './components/PaymentConfirmation';
 import Footer from './components/Footer';
 import LegalModal from './components/LegalModal';
-import FestiveSantaFlyby from '../../src/components/FestiveSantaFlyby';
 
 function MainContent() {
   const { isDarkMode } = useTheme();
@@ -252,7 +251,6 @@ function App() {
   return (
     <ThemeProvider>
       <MainContent />
-      <FestiveSantaFlyby />
     </ThemeProvider>
   );
 }

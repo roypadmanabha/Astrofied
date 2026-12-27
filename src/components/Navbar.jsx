@@ -57,6 +57,8 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isA
         currentHash.startsWith('#transit')
     )));
 
+    const isMainPage = !isAcademyRoute && !isExploreRoute;
+
     // Temporary announcement bar active till Dec 31, 2026, 11:59:59 PM (IST)
     const [isAnnouncementActive] = useState(() => {
         return new Date() <= new Date('2026-12-31T23:59:59+05:30');
@@ -345,7 +347,7 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isA
                                         }
                                     }}
                                 >
-                                    <FestiveEmblem className="w-9 h-9 sm:w-10 sm:h-10">
+                                    <FestiveEmblem className="w-9 h-9 sm:w-10 sm:h-10" enabled={isMainPage}>
                                         <ProtectedCanvasImage
                                             src={logo}
                                             alt="Astrofied Logo"
@@ -361,6 +363,7 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isA
                                             <FestiveWordmark
                                                 isDarkMode={isDarkMode}
                                                 lightTone="maroon"
+                                                enabled={isMainPage}
                                                 style={{
                                                     fontWeight: 650,
                                                     fontVariationSettings: "'wght' 650",
@@ -573,7 +576,7 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isA
                             }
                         }}
                     >
-                        <FestiveEmblem className="w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 xl:w-12 xl:h-12" >
+                        <FestiveEmblem className="w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 xl:w-12 xl:h-12" enabled={isMainPage}>
                             <ProtectedCanvasImage
                                 src={logo}
                                 alt="Astrofied Logo"
@@ -588,7 +591,7 @@ export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isA
                                     : 'text-2xl sm:text-3xl xl:text-3xl 2xl:text-4xl'
                             } font-nunito force-nunito font-bold tracking-tight whitespace-nowrap inline-flex items-center gap-1.5 sm:gap-2`}
                         >
-                            <FestiveWordmark isDarkMode={isDarkMode} className="font-bold" />
+                            <FestiveWordmark isDarkMode={isDarkMode} enabled={isMainPage} className="font-bold" />
                             {isAcademyRoute && (
                                 <span className={`font-nunito ${isDarkMode ? 'text-[#f0fe4f]' : 'text-[#FF0000]'}`}>
                                     Academy

@@ -6,9 +6,10 @@ import logo from '../assets/logo.webp';
 import ProtectedCanvasImage from './ProtectedCanvasImage';
 import { FestiveEmblem, FestiveWordmark } from './FestiveBrandLogo';
 
-export default function Footer({ onOpenLegal, forceLightMode = false, isJournalsPage = false }) {
+export default function Footer({ onOpenLegal, forceLightMode = false, isJournalsPage = false, allowFestive = false }) {
     const theme = useTheme();
     const isDarkMode = forceLightMode ? false : theme.isDarkMode;
+    const isFestiveFooter = Boolean(allowFestive && !isJournalsPage);
 
     const socialLinks = [
         {
@@ -54,7 +55,7 @@ export default function Footer({ onOpenLegal, forceLightMode = false, isJournals
                 <div className={`${isJournalsPage ? 'flex flex-nowrap justify-between items-center md:items-start gap-1 md:gap-4' : 'grid grid-cols-1 sm:grid-cols-2 xl:flex xl:flex-row xl:justify-between gap-8 xl:gap-4'} mb-8 md:mb-10`}>
                     <div className={`flex flex-col gap-2 md:gap-6 ${isJournalsPage ? 'w-auto max-w-[20%]' : 'w-full xl:w-auto'}`}>
                         <div className={`flex ${isJournalsPage ? 'flex-col md:flex-row' : ''} items-center gap-0`}>
-                            <FestiveEmblem className={isJournalsPage ? 'w-6 h-6 sm:w-8 sm:h-8 md:w-24 md:h-24 lg:w-32 lg:h-32' : 'w-24 h-24 lg:w-32 lg:h-32'}>
+                            <FestiveEmblem className={isJournalsPage ? 'w-6 h-6 sm:w-8 sm:h-8 md:w-24 md:h-24 lg:w-32 lg:h-32' : 'w-24 h-24 lg:w-32 lg:h-32'} enabled={isFestiveFooter}>
                                 <ProtectedCanvasImage
                                     src={logo}
                                     alt="Astrofied Logo"
@@ -67,7 +68,7 @@ export default function Footer({ onOpenLegal, forceLightMode = false, isJournals
                                 as="h4"
                                 isDarkMode={isDarkMode}
                                 darkTone="amber"
-                                compact={isJournalsPage}
+                                enabled={isFestiveFooter}
                                 className={`${isJournalsPage ? 'text-[7px] sm:text-[9px] md:text-xl lg:text-3xl mt-1 md:mt-0' : 'text-xl md:text-xl lg:text-3xl'} force-nunito font-bold`}
                             />
                         </div>
