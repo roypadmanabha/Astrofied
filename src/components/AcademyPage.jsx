@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   PlayCircle,
@@ -45,6 +45,14 @@ const ACADEMY_TERMS = [
 
 export default function AcademyPage() {
   const { isDarkMode } = useTheme();
+
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = 'Astrofied Academy | Learn Authentic Astrology';
+    return () => {
+      document.title = previousTitle;
+    };
+  }, []);
 
   const gridCourses = ACADEMY_COURSE_CARDS.filter((c) => !c.isFeaturedWide);
   const featuredCourse = ACADEMY_COURSE_CARDS.find((c) => c.isFeaturedWide);
@@ -189,10 +197,12 @@ export default function AcademyPage() {
     >
       {/* Intro Section */}
       <section aria-label="Introduction to Astrofied Academy" className="w-full max-w-[1040px] mx-auto">
-        <h1 className="sr-only">
-          Astrofied Academy — Learn Authentic Vedic Astrology, KP &amp; Numerology
-        </h1>
-        <div className="w-full">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: 'easeOut' }}
+          className="w-full"
+        >
           <p
             className={`w-full text-[13.5px] min-[375px]:text-[14.5px] sm:text-[15.5px] md:text-[16.5px] lg:text-[17.5px] xl:text-[18.5px] 2xl:text-[19px] leading-[1.75] sm:leading-[1.82] text-justify font-mulish font-normal ${
               isDarkMode ? 'text-gray-200' : 'text-[#17202A]'
@@ -211,7 +221,7 @@ export default function AcademyPage() {
             </span>
             , a learning space built right into Astrofied to help anyone learn astrology in a simple, clear, and honest way. Whether you are a complete beginner or someone who already knows the basics, we assure high-quality education, patient teaching, and proper guidance designed to take you step by step toward becoming a full and confident astrologer. Every topic is explained in easy, everyday language so you can truly understand how astrology works without ever feeling lost or confused. To make getting started easy and stress-free, we offer one completely free astrology course alongside our paid courses. You can join the free class first, treat it like a demo to experience our teaching style, and then move ahead to our paid courses whenever you feel ready. On top of that, we provide a certificate for every single course you complete, recognising your hard work and progress at each stage of your journey as you grow into a skilled astrologer.
           </p>
-        </div>
+        </motion.div>
       </section>
 
       {/* Courses Section — Always 2 cards per row across all screens */}

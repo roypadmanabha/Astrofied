@@ -16,7 +16,8 @@ import { useTheme } from '../context/ThemeContext';
 import { 
   getInitialForecastsDataSync, 
   getForecastsData, 
-  saveForecastsData
+  saveForecastsData, 
+  defaultForecastsData 
 } from '../lib/forecastsStorage';
 import PoliticalRichTextEditor from './PoliticalRichTextEditor';
 

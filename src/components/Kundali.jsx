@@ -7,9 +7,19 @@ import logo from '../assets/logo.webp';
 import ProtectedCanvasImage from './ProtectedCanvasImage';
 import { useTheme } from '../context/ThemeContext';
 
+import html2canvas from 'html2canvas';
+
 const Kundali = () => {
     const { isDarkMode } = useTheme();
     const chartRef = useRef(null);
+    const [isMobile, setIsMobile] = useState(false);
+
+    useEffect(() => {
+        const checkMobile = () => setIsMobile(window.innerWidth < 768);
+        checkMobile();
+        window.addEventListener('resize', checkMobile);
+        return () => window.removeEventListener('resize', checkMobile);
+    }, []);
 
     const [formData, setFormData] = useState({
         firstName: '',
@@ -46,7 +56,7 @@ const Kundali = () => {
 
     const [fieldErrors, setFieldErrors] = useState({});
     const [suggestions, setSuggestions] = useState([]);
-    const [loading] = useState(false);
+    const [loading, setLoading] = useState(false);
     const [chartSvg, setChartSvg] = useState(null);
     const [error, setError] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
@@ -59,6 +69,11 @@ const Kundali = () => {
     const [otpLoading, setOtpLoading] = useState(false);
     const [otpError, setOtpError] = useState('');
     const otpRefs = useRef([]);
+
+    // Brand Colors
+    const brandGold = "#f0fe4f";
+    const brandPurple = "#A30000";
+    const darkBlue = "#0A1931";
 
     const validateField = (name, value) => {
         let err = '';
@@ -839,7 +854,7 @@ const Kundali = () => {
                 )}
             </AnimatePresence>
 
-            <style>{`
+            <style jsx>{`
                 :global(svg) { width: 100% !important; height: 100% !important; overflow: visible !important; }
                 :global(svg path), :global(svg line), :global(svg polygon), :global(svg rect), :global(svg circle) { stroke-width: 1.5px !important; stroke: #A30000 !important; }
                 :global(svg text) { fill: #A30000 !important; font-family: 'Mulish', sans-serif !important; font-weight: 800 !important; font-size: 16px !important; }

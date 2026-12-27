@@ -1,6 +1,17 @@
 import React from 'react';
-import {
-  ArrowRight
+import { motion } from 'framer-motion';
+import { 
+  Calendar, 
+  Zap, 
+  Globe2, 
+  ArrowRight, 
+  ShieldCheck, 
+  Sparkles, 
+  Clock, 
+  Compass, 
+  CheckCircle2, 
+  Flame,
+  Home
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import ExploreHeader from './ExploreHeader';
@@ -99,11 +110,15 @@ export default function ExploreAstrofied({
       <div className="container mx-auto px-4 sm:px-6">
         {/* 4 Big Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 max-w-7xl mx-auto">
-          {cards.map((card) => {
+          {cards.map((card, idx) => {
             const IconComponent = card.icon;
             return (
-              <div
+              <motion.div
                 key={card.id}
+                initial={{ opacity: 0, y: 30 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: idx * 0.1 }}
+                whileHover={{ y: -4 }}
                 className={`group relative rounded-[28px] sm:rounded-[32px] p-5 sm:p-7 md:p-8 border transition-all duration-500 flex flex-col justify-between overflow-hidden ${
                   isDarkMode
                     ? 'bg-[#121212] border-white/10 hover:border-gold/50 shadow-2xl hover:shadow-[0_20px_60px_rgba(212,175,55,0.15)]'
@@ -234,10 +249,9 @@ export default function ExploreAstrofied({
 
                 {/* Bottom Action Footer */}
                 <div className="relative z-10 pt-4 border-t border-orange-200/70 dark:border-white/10 flex items-center justify-between gap-4">
-                  <a
-                    href={card.id === 'rashifal' || card.id === 'forecasts' ? '/explore' : `/explore/${card.id}`}
+                  <button
+                    type="button"
                     onClick={(e) => {
-                      e.preventDefault();
                       e.stopPropagation();
                       handleCardClick(card.id);
                     }}
@@ -253,12 +267,11 @@ export default function ExploreAstrofied({
                     >
                       {formatAstrofiedText(card.actionText, isDarkMode)}
                     </span>
-                  </a>
+                  </button>
 
-                  <a
-                    href={card.id === 'rashifal' || card.id === 'forecasts' ? '/explore' : `/explore/${card.id}`}
+                  <button
+                    type="button"
                     onClick={(e) => {
-                      e.preventDefault();
                       e.stopPropagation();
                       handleCardClick(card.id);
                     }}
@@ -270,9 +283,9 @@ export default function ExploreAstrofied({
                     }`}
                   >
                     <ArrowRight className="w-5 h-5 transition-transform duration-300 hover:translate-x-0.5" />
-                  </a>
+                  </button>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>

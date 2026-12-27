@@ -115,7 +115,7 @@ const services = [
     },
 ];
 
-const ServiceCard = ({ service, isDarkMode, isMobile }) => {
+const ServiceCard = ({ service, index, isDarkMode, isMobile }) => {
     const [isExpanded, setIsExpanded] = useState(false);
 
     return (

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { FESTIVAL_IDS } from '../lib/festivalTheme';
-import { useActiveFestival } from '../lib/useActiveFestival';
+import { useActiveFestival } from './FestiveBrandLogo';
 
 const FLIGHT_DURATION_MS = 5800;
 const INTERVAL_MS = 10000;
@@ -18,6 +18,7 @@ export default function FestiveSantaFlyby() {
 
   useEffect(() => {
     if (!isChristmas || typeof window === 'undefined') {
+      setIsFlying(false);
       return undefined;
     }
 

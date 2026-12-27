@@ -6,7 +6,7 @@ import React from 'react';
  * - Dark mode: gradient from Red (#dc2626) to darkmode Yellow (#f0fe4f)
  * The word "Astrofied" alone is ALWAYS styled in Nunito Rounded 650 font weight to match the brand logo.
  */
-export function formatAstrofiedText(content, isDarkMode) {
+export function formatAstrofiedText(content, isDarkMode, options = {}) {
   if (content === null || content === undefined) return content;
   if (typeof content !== 'string') return content;
   if (!content.includes('Astrofied')) return content;

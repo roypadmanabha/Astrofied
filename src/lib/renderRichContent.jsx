@@ -10,7 +10,6 @@ marked.setOptions({
 /**
  * Parses markdown + inline HTML into sanitized safe HTML string
  */
-// eslint-disable-next-line react-refresh/only-export-components
 export function parseRichContentToHtml(content) {
   if (!content) return '';
   try {
@@ -24,7 +23,6 @@ export function parseRichContentToHtml(content) {
 /**
  * Strips HTML and markdown for short snippet / line-clamp display
  */
-// eslint-disable-next-line react-refresh/only-export-components
 export function stripRichFormatting(content) {
   if (!content) return '';
   return content

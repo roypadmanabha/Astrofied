@@ -8,20 +8,7 @@ import logo from '../assets/logo.webp';
 import ProtectedCanvasImage from './ProtectedCanvasImage';
 import { FestiveEmblem, FestiveWordmark } from './FestiveBrandLogo';
 
-function unlockBodyScroll() {
-    document.body.style.overflow = '';
-    document.body.classList.remove('mobile-nav-active');
-    if (window.lenis) {
-        window.lenis.start();
-        window.lenis.resize();
-    }
-}
-
-function navigateBrowserHref(targetHref) {
-    window.location.href = targetHref;
-}
-
-export default function Navbar({ onOpenLegal: _onOpenLegal, onOpenConsultation, isExplore, isAcademy }) {
+export default function Navbar({ onOpenLegal, onOpenConsultation, isExplore, isAcademy }) {
     const [isOpen, setIsOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const { isDarkMode, toggleTheme } = useTheme();
@@ -59,7 +46,7 @@ export default function Navbar({ onOpenLegal: _onOpenLegal, onOpenConsultation, 
         window.location.pathname.toLowerCase().replace(/\/+$/, '').includes('/academy/')
     ));
 
-    const isExploreRoute = !isAcademyRoute && (!!isExplore || (typeof window !== 'undefined' && window.location.pathname.toLowerCase().startsWith('/explore')) || (!!currentHash && (
+    const isExploreRoute = !isAcademyRoute && (!!isExplore || (!!currentHash && (
         currentHash.startsWith('#explore') || 
         currentHash.startsWith('#political') || 
         currentHash.startsWith('#rashifal') || 
@@ -126,7 +113,7 @@ export default function Navbar({ onOpenLegal: _onOpenLegal, onOpenConsultation, 
             { name: 'Services', href: '#pricing' },
             { 
                 name: 'Explore', 
-                href: '/explore' 
+                href: '#explore' 
             },
             { name: 'Numero', href: '#numerology' },
             { name: 'Panchang', href: '#panchang' },
@@ -161,7 +148,7 @@ export default function Navbar({ onOpenLegal: _onOpenLegal, onOpenConsultation, 
                 { name: 'Services', href: '#pricing', icon: Briefcase },
                 ...(!isExploreRoute ? [{ 
                     name: 'Explore', 
-                    href: '/explore', 
+                    href: '#explore', 
                     icon: Sparkles,
                     isGradient: true,
                     disabled: false 
@@ -214,53 +201,32 @@ export default function Navbar({ onOpenLegal: _onOpenLegal, onOpenConsultation, 
         };
     }, [isOpen]);
 
-    const resolveAnchorHref = (href) => {
-        if (!href) return '/';
-        if (href === '/about') {
-            return (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
-                ? 'http://localhost:5003'
-                : '/about';
-        }
-        if (href === '/gemstones') {
-            return (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
-                ? 'http://localhost:5175'
-                : '/gemstones/';
-        }
-        if (href === '#') return isAcademyRoute ? '/academy' : '/';
-        if (href.startsWith('#')) return isAcademyRoute ? `/academy${href}` : `/${href}`;
-        return href;
-    };
-
-    const leaveExploreToUrl = (targetUrl = '/') => {
-        if (typeof window === 'undefined') return;
-        window.history.pushState({}, '', targetUrl);
-        window.dispatchEvent(new PopStateEvent('popstate'));
-    };
-
     const handleNavClick = (link) => {
         if (link.disabled) return;
-        const targetHref = resolveAnchorHref(link.href);
+        const targetHref = link.href === '/about'
+            ? ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:5003' : '/about')
+            : link.href === '/gemstones'
+                ? ((typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? 'http://localhost:5175' : '/gemstones/')
+                : link.href;
 
         // Immediately unlock body scroll and resume Lenis before scrolling
-        unlockBodyScroll();
+        document.body.style.overflow = '';
+        document.body.classList.remove('mobile-nav-active');
+        if (window.lenis) {
+            window.lenis.start();
+            window.lenis.resize();
+        }
         setIsOpen(false);
 
-        if (link.href === '/explore' || link.href === '#explore') {
-            if (isExploreRoute && (window.location.pathname.toLowerCase().replace(/\/+$/, '') === '/explore')) return;
-            window.history.pushState({}, '', '/explore');
-            window.dispatchEvent(new PopStateEvent('popstate'));
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            return;
-        }
-
-        if (link.href.startsWith('#')) {
-            const cleanHash = link.href.replace(/\/+$/, '');
+        if (targetHref.startsWith('#')) {
+            const cleanHash = targetHref.replace(/\/+$/, '');
 
             if (cleanHash === '#' || cleanHash === '') {
                 if (isAcademyRoute) {
                     leaveAcademyToUrl('#');
                 } else if (isExploreRoute) {
-                    leaveExploreToUrl('/');
+                    window.location.hash = '#';
+                    window.dispatchEvent(new HashChangeEvent('hashchange'));
                 }
                 const scrollToTop = () => {
                     document.body.style.overflow = '';
@@ -277,13 +243,23 @@ export default function Navbar({ onOpenLegal: _onOpenLegal, onOpenConsultation, 
                 return;
             }
 
+            if (cleanHash === '#explore') {
+                if (isExploreRoute) return;
+                window.location.hash = '#explore';
+                window.dispatchEvent(new HashChangeEvent('hashchange'));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
             if (isExploreRoute) {
-                leaveExploreToUrl(`/${cleanHash}`);
+                // When navigating from Explore subpages to homepage sections
+                window.location.hash = cleanHash;
+                window.dispatchEvent(new HashChangeEvent('hashchange'));
             } else {
                 // Already on homepage or Academy route: keep/switch to Academy hub & scroll smoothly
                 const currentPath = typeof window !== 'undefined' ? window.location.pathname.toLowerCase().replace(/\/+$/, '') : '';
                 const wasAcademySubpage = currentPath.includes('/academy/');
-                const targetUrl = isAcademyRoute ? `/academy${cleanHash}` : `/${cleanHash}`;
+                const targetUrl = isAcademyRoute ? `/academy${cleanHash}` : cleanHash;
                 window.history.pushState(null, '', targetUrl);
                 if (wasAcademySubpage) {
                     window.dispatchEvent(new PopStateEvent('popstate'));
@@ -316,7 +292,7 @@ export default function Navbar({ onOpenLegal: _onOpenLegal, onOpenConsultation, 
                 setTimeout(scrollToElement, wasAcademySubpage ? 140 : 60);
             }
         } else {
-            navigateBrowserHref(targetHref);
+            window.location.href = targetHref;
         }
     };
 
@@ -355,17 +331,16 @@ export default function Navbar({ onOpenLegal: _onOpenLegal, onOpenConsultation, 
                             <div className={`p-4 sm:p-5 flex items-center justify-between border-b shrink-0 ${
                                 isDarkMode ? 'border-white/10 bg-black/30' : 'border-black/5 bg-white/50'
                             }`}>
-                                <a
-                                    href={isAcademyRoute ? '/academy' : '/'}
+                                <div 
                                     className="flex items-center gap-2.5 cursor-pointer"
-                                    onClick={(e) => {
-                                        e.preventDefault();
+                                    onClick={() => {
                                         setIsOpen(false);
                                         if (isAcademyRoute) {
                                             leaveAcademyToUrl('#');
                                             window.scrollTo({ top: 0, behavior: 'smooth' });
                                         } else if (isExploreRoute) {
-                                            leaveExploreToUrl('/');
+                                            window.location.hash = '#';
+                                            window.dispatchEvent(new HashChangeEvent('hashchange'));
                                             window.scrollTo({ top: 0, behavior: 'smooth' });
                                         } else {
                                             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -412,7 +387,7 @@ export default function Navbar({ onOpenLegal: _onOpenLegal, onOpenConsultation, 
                                             <CheckCircle2 size={13} className="text-emerald-500 fill-emerald-500/20 shrink-0" strokeWidth={2.5} />
                                         </div>
                                     </div>
-                                </a>
+                                </div>
 
                                 <button
                                     onClick={() => setIsOpen(false)}
@@ -443,14 +418,9 @@ export default function Navbar({ onOpenLegal: _onOpenLegal, onOpenConsultation, 
                                             {section.links.map((link) => {
                                                 const IconComponent = link.icon;
                                                 return (
-                                                    <motion.a
+                                                    <motion.div
                                                         key={link.name}
-                                                        href={link.disabled ? undefined : resolveAnchorHref(link.href)}
-                                                        aria-disabled={link.disabled ? 'true' : undefined}
-                                                        onClick={(e) => {
-                                                            e.preventDefault();
-                                                            handleNavClick(link);
-                                                        }}
+                                                        onClick={() => handleNavClick(link)}
                                                         whileTap={link.disabled ? {} : { scale: 0.98 }}
                                                         className={`group flex items-center justify-between px-3 py-2 sm:py-2.5 rounded-xl transition-all ${
                                                             link.disabled
@@ -504,7 +474,7 @@ export default function Navbar({ onOpenLegal: _onOpenLegal, onOpenConsultation, 
                                                                 <ChevronRight className="w-3.5 h-3.5 opacity-30 group-hover:opacity-80 group-hover:translate-x-0.5 transition-all" />
                                                             )}
                                                         </div>
-                                                    </motion.a>
+                                                    </motion.div>
                                                 );
                                             })}
                                         </div>
@@ -584,19 +554,18 @@ export default function Navbar({ onOpenLegal: _onOpenLegal, onOpenConsultation, 
                 {/* Left Section: Logo Only (All screens) */}
                 <div className="flex items-center shrink-0">
                     {/* Brand Logo & Name (All screens) */}
-                    <motion.a
-                        href={isAcademyRoute ? '/academy' : '/'}
+                    <motion.div
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         className="flex items-center gap-1 sm:gap-1.5 cursor-pointer shrink-0"
-                        onClick={(e) => {
-                            e.preventDefault();
+                        onClick={() => {
                             setIsOpen(false);
                             if (isAcademyRoute) {
                                 leaveAcademyToUrl('#');
                                 window.scrollTo({ top: 0, behavior: 'smooth' });
                             } else if (isExploreRoute) {
-                                leaveExploreToUrl('/');
+                                window.location.hash = '#';
+                                window.dispatchEvent(new HashChangeEvent('hashchange'));
                                 window.scrollTo({ top: 0, behavior: 'smooth' });
                             } else {
                                 if (window.lenis) {
@@ -629,7 +598,7 @@ export default function Navbar({ onOpenLegal: _onOpenLegal, onOpenConsultation, 
                                 </span>
                             )}
                         </span>
-                    </motion.a>
+                    </motion.div>
                 </div>
 
                 {/* Right Section: Desktop Links (xl+) + Toggle (All screens) */}
@@ -642,15 +611,11 @@ export default function Navbar({ onOpenLegal: _onOpenLegal, onOpenConsultation, 
                             const isGradientLink = isJournals || isExplore;
 
                             return (
-                                <motion.a
+                                <motion.button
                                     key={link.name}
-                                    href={link.disabled ? undefined : resolveAnchorHref(link.href)}
-                                    aria-disabled={link.disabled ? 'true' : undefined}
-                                    onClick={(e) => {
-                                        e.preventDefault();
-                                        handleNavClick(link);
-                                    }}
-                                    className={`${isAcademyRoute ? 'text-base xl:text-lg' : 'text-lg'} font-mulish font-medium transition-all relative group p-0 whitespace-nowrap ${
+                                    disabled={link.disabled}
+                                    onClick={() => handleNavClick(link)}
+                                    className={`${isAcademyRoute ? 'text-base xl:text-lg' : 'text-lg'} font-mulish font-medium transition-all relative group bg-transparent border-none p-0 whitespace-nowrap ${
                                         link.disabled
                                             ? 'opacity-40 cursor-not-allowed text-gray-400 select-none pointer-events-none'
                                             : isGradientLink
@@ -682,7 +647,7 @@ export default function Navbar({ onOpenLegal: _onOpenLegal, onOpenConsultation, 
                                                 : 'bg-[#FF0000]'
                                         }`} />
                                     )}
-                                </motion.a>
+                                </motion.button>
                             );
                         })}
                     </div>

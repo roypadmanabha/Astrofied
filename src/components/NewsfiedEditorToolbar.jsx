@@ -129,7 +129,7 @@ export default function NewsfiedEditorToolbar({
   useEffect(() => {
     try {
       document.execCommand('defaultParagraphSeparator', false, 'p');
-    } catch (_e) { /* ignore */ }
+    } catch (e) {}
   }, []);
 
   const checkIsEmpty = (html) => {
@@ -146,13 +146,10 @@ export default function NewsfiedEditorToolbar({
     if (content !== currentHtml) {
       if (!content || !content.trim()) {
         editorRef.current.innerHTML = '';
-        const raf = requestAnimationFrame(() => setIsEmpty(true));
-        return () => cancelAnimationFrame(raf);
+        setIsEmpty(true);
       } else if (document.activeElement !== editorRef.current) {
         editorRef.current.innerHTML = content;
-        const nextEmpty = checkIsEmpty(content);
-        const raf = requestAnimationFrame(() => setIsEmpty(nextEmpty));
-        return () => cancelAnimationFrame(raf);
+        setIsEmpty(checkIsEmpty(content));
       }
     }
   }, [content]);
@@ -172,7 +169,7 @@ export default function NewsfiedEditorToolbar({
         ul: document.queryCommandState('insertUnorderedList'),
         ol: document.queryCommandState('insertOrderedList'),
       });
-    } catch (_e) { /* ignore */ }
+    } catch (e) {}
   };
 
   const handleInput = () => {
@@ -190,7 +187,7 @@ export default function NewsfiedEditorToolbar({
 
     try {
       document.execCommand('styleWithCSS', false, true);
-    } catch (_e) { /* ignore */ }
+    } catch (e) {}
 
     switch (cmd) {
       case 'font':

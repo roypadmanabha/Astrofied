@@ -206,10 +206,20 @@ export default function Feedback() {
     const [step, setStep] = useState('form'); // form, verify
     const [userOtp, setUserOtp] = useState(['', '', '', '', '', '']);
     const [generatedOtp, setGeneratedOtp] = useState('');
+    const [isMobile, setIsMobile] = useState(false);
     const otpRefs = useRef([]);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const dropdownRef = useRef(null);
+
+
+
+    useEffect(() => {
+        const handleResize = () => setIsMobile(window.innerWidth < 640);
+        handleResize();
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -249,12 +259,11 @@ export default function Feedback() {
                 if (value.length > 0 && value.length < 10) error = "Exactly 10 digits required";
                 else if (value.length === 0) error = "Required";
                 break;
-            case 'message': {
+            case 'message':
                 const messageRegex = /^[A-Za-z\s,.-]*$/;
                 if (!messageRegex.test(value)) error = "Only alphabets, spaces and , . - allowed";
                 else if (value.length === 0) error = "Required";
                 break;
-            }
             default:
                 break;
         }

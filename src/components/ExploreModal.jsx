@@ -6,6 +6,13 @@ import logo from '../assets/logo.webp';
 import ganesha from '../assets/ganesha.webp';
 import ProtectedCanvasImage from './ProtectedCanvasImage';
 
+const formatAstrofied = (text) => {
+    if (!text) return text;
+    return text.split(/(Astrofied)/g).map((part, i) => 
+        part === 'Astrofied' ? <span key={i} className="brand-text">Astrofied</span> : part
+    );
+};
+
 const ExploreModal = ({ isOpen, onClose }) => {
     const { isDarkMode } = useTheme();
 
@@ -105,7 +112,7 @@ const ExploreModal = ({ isOpen, onClose }) => {
                             <div className="absolute inset-0 flex items-center justify-center opacity-[0.12] pointer-events-none select-none z-0">
                                 <ProtectedCanvasImage
                                     src={logo}
-                                    alt="Astrofied emblem watermark"
+                                    alt=""
                                     className="w-[80%] md:w-1/2 h-auto object-contain"
                                     style={{ filter: isDarkMode ? 'brightness(1.5)' : 'none' }}
                                     loading="lazy"

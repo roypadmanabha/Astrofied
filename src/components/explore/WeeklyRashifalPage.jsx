@@ -61,7 +61,7 @@ export default function WeeklyRashifalPage({ onBackToHome, onBackToExplore }) {
     if (typeof item?.pointsText === 'string' && item.pointsText.trim()) {
       return item.pointsText
         .split('\n')
-        .map(l => l.replace(/^(\d+[.)]|[-*•])\s*/, '').trim())
+        .map(l => l.replace(/^(\d+[\.\)]|[-*•])\s*/, '').trim())
         .filter(Boolean);
     }
     // Backward compatibility with legacy fields

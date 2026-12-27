@@ -92,19 +92,17 @@ const ProtectedCanvasImage = forwardRef(function ProtectedCanvasImage(
   useImperativeHandle(forwardedRef, () => internalRef.current);
   const [isReady, setIsReady] = useState(false);
   const [inView, setInView] = useState(loading !== 'lazy');
-  const effectiveInView = loading !== 'lazy' || inView;
 
   useEffect(() => {
     if (loading !== 'lazy') {
-      return undefined;
+      setInView(true);
+      return;
     }
 
     const el = internalRef.current;
-    if (!el) return undefined;
-
-    if (typeof IntersectionObserver === 'undefined') {
-      const id = window.setTimeout(() => setInView(true), 0);
-      return () => window.clearTimeout(id);
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setInView(true);
+      return;
     }
 
     const observer = new IntersectionObserver(
@@ -122,7 +120,7 @@ const ProtectedCanvasImage = forwardRef(function ProtectedCanvasImage(
   }, [loading, src]);
 
   useEffect(() => {
-    if (!src || !effectiveInView) return;
+    if (!src || !inView) return;
     let isCurrent = true;
     const controller = new AbortController();
 
@@ -204,7 +202,7 @@ const ProtectedCanvasImage = forwardRef(function ProtectedCanvasImage(
       isCurrent = false;
       controller.abort();
     };
-  }, [src, fallbackSrc, effectiveInView, onLoaded, onError]);
+  }, [src, fallbackSrc, inView, onLoaded, onError]);
 
   return (
     <canvas

@@ -5,7 +5,7 @@ import zodiacBg from '../assets/zodiac-wheel.webp';
 import ProtectedCanvasImage from './ProtectedCanvasImage';
 import { useState, useEffect } from 'react';
 
-export default function Hero({ onOpenConsultation, onOpenExplore }) {
+export default function Hero({ onOpenConsultation, isDetailsModalOpen, setIsDetailsModalOpen, onOpenExplore }) {
     const { isDarkMode } = useTheme();
 
     // Disable wheel rotation on mobile (< 768px) to prevent lag/hanging
@@ -63,26 +63,23 @@ export default function Hero({ onOpenConsultation, onOpenExplore }) {
                             >
                                 <span>Book a Consultation</span>
                             </button>
-                             <a
-                                 href="/explore"
-                                 onClick={(e) => {
-                                     e.preventDefault();
-                                     new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3').play().catch(() => {});
+                             <button
+                                 onClick={() => {
+                                     new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3').play().catch(e => console.log('Audio play blocked'));
                                      if (onOpenExplore) {
                                          onOpenExplore();
                                      } else {
-                                         window.history.pushState({}, '', '/explore');
-                                         window.dispatchEvent(new PopStateEvent('popstate'));
+                                         window.location.hash = '#explore';
                                          window.scrollTo({ top: 0, behavior: 'smooth' });
                                      }
                                  }}
-                                 className={`flex-1 sm:flex-none px-3 py-3 sm:px-10 sm:py-4 rounded-[15px] font-bold text-[11px] sm:text-lg hover:scale-105 active:scale-95 cursor-pointer inline-flex items-center justify-center ${isDarkMode
+                                 className={`flex-1 sm:flex-none px-3 py-3 sm:px-10 sm:py-4 rounded-[15px] font-bold text-[11px] sm:text-lg hover:scale-105 active:scale-95 cursor-pointer ${isDarkMode
                                      ? 'explore-btn-dark border border-gold/40 text-gold shadow-gold/5 glass hover:bg-white hover:text-black hover:border-white transition-all duration-300'
                                      : 'explore-btn-light shadow-[#A30000]/5'
                                      }`}
                              >
                                  <span>Explore <span className="brand-text">Astrofied</span></span>
-                             </a>
+                             </button>
                         </motion.div>
                     </div>
 
@@ -99,7 +96,7 @@ export default function Hero({ onOpenConsultation, onOpenExplore }) {
                                 >
                                     <ProtectedCanvasImage
                                         src={zodiacBg}
-                                        alt="Traditional Vedic astrology zodiac wheel"
+                                        alt=""
                                         fetchPriority="high"
                                         loading="eager"
                                         decoding="async"

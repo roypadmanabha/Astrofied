@@ -7,7 +7,7 @@ import defaultNewsImg from '../assets/newsfied-default.webp';
 import ProtectedCanvasImage from './ProtectedCanvasImage';
 import RichContent, { stripRichFormatting } from '../lib/renderRichContent';
 
-export default function Newsfied({ onOpenAdmin: _onOpenAdmin }) {
+export default function Newsfied({ onOpenAdmin }) {
   const { isDarkMode } = useTheme();
   const [posts, setPosts] = useState(getInitialPostsSync);
   const [activeModalPost, setActiveModalPost] = useState(null);
@@ -93,6 +93,14 @@ export default function Newsfied({ onOpenAdmin: _onOpenAdmin }) {
       left: direction === 'left' ? -scrollAmount : scrollAmount,
       behavior: 'smooth',
     });
+  };
+
+  const handleNavigateAdmin = () => {
+    if (onOpenAdmin) {
+      onOpenAdmin();
+    } else {
+      window.location.hash = 'admin';
+    }
   };
 
   const handleCopyLink = () => {

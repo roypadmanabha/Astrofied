@@ -97,7 +97,7 @@ const HighlightText = ({ text, highlight }) => {
   );
 };
 
-const JournalCard = ({ journal, isLast, isDarkMode, handleDownload, searchQuery }) => {
+const JournalCard = ({ journal, idx, isLast, isDarkMode, handleDownload, searchQuery }) => {
   return (
     <div className="flex flex-col gap-6 md:gap-20">
       {/* Card */}
@@ -291,22 +291,11 @@ const AstrofiedJournals = () => {
     };
   }, [user]);
 
-  const fetchJournals = async () => {
-    if (!supabase) return;
-    const { data, error } = await supabase
-      .from('journals')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    if (!error && data) {
-      setJournals(data);
-    }
-  };
-
   useEffect(() => {
+    // Check active session
     if (!supabase) {
-      const raf = requestAnimationFrame(() => setLoading(false));
-      return () => cancelAnimationFrame(raf);
+      setLoading(false);
+      return;
     }
 
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -339,6 +328,18 @@ const AstrofiedJournals = () => {
       if (timeoutId) clearTimeout(timeoutId);
     };
   }, [user]);
+
+  const fetchJournals = async () => {
+    if (!supabase) return;
+    const { data, error } = await supabase
+      .from('journals')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (!error && data) {
+      setJournals(data);
+    }
+  };
 
   const handleLogin = async () => {
     if (!supabase) {
@@ -398,9 +399,9 @@ const AstrofiedJournals = () => {
         <header className={`fixed top-0 left-0 w-full z-50 px-3 min-[360px]:px-4 sm:px-6 md:px-12 py-3 sm:py-4 flex justify-between items-center ${isDarkMode ? 'bg-[#1a1a1a]/70' : 'bg-[#F4F1E1]/70'} backdrop-blur-lg border-b shadow-sm ${isDarkMode ? 'border-white/10 shadow-black/20' : 'border-black/10 shadow-black/5'} transition-all duration-300`}>
           <div className="flex items-center">
             <ProtectedCanvasImage src={logo} alt="Astrofied Logo" className="h-5 sm:h-6 md:h-8 mr-1 sm:mr-1.5 md:mr-4 object-contain" />
-            <h2 className={`text-sm min-[360px]:text-base sm:text-xl md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r ${isDarkMode ? 'from-white to-[#E50000]' : 'from-black to-[#FF0000]'}`} style={{ fontFamily: '"Nunito", sans-serif', fontWeight: 700 }}>
+            <h1 className={`text-sm min-[360px]:text-base sm:text-xl md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r ${isDarkMode ? 'from-white to-[#E50000]' : 'from-black to-[#FF0000]'}`} style={{ fontFamily: '"Nunito", sans-serif', fontWeight: 700 }}>
               Astrofied Journals
-            </h2>
+            </h1>
           </div>
           <div className="flex gap-2.5 sm:gap-4 md:gap-6 font-semibold items-center">
             <button onClick={() => setShowHomeModal(true)} className="hover:opacity-70 transition-opacity flex items-center" aria-label="Home">
