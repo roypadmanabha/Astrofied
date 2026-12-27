@@ -11,8 +11,7 @@ export default function ExploreHeader({
   onBackToHome,
   onBackToExplore,
   showBackToExplore = true,
-  showOfficialHome = false,
-  fontFamily
+  showOfficialHome = false
 }) {
   const { isDarkMode } = useTheme();
   const hasBreadcrumbs = showOfficialHome || showBackToExplore || currentSection;
@@ -25,8 +24,12 @@ export default function ExploreHeader({
           <div className="flex items-center justify-between gap-3 mb-2.5 sm:mb-5 flex-wrap">
             <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-sm font-mulish flex-wrap">
               {showOfficialHome && (
-                <button
-                  onClick={onBackToHome}
+                <a
+                  href="/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onBackToHome();
+                  }}
                   className={`flex items-center gap-1.5 font-bold px-3 py-1.5 rounded-full border transition-all ${
                     isDarkMode
                       ? 'border-gold/30 hover:border-gold hover:bg-gold/10 text-gold shadow-sm'
@@ -37,19 +40,23 @@ export default function ExploreHeader({
                 >
                   <Home className="w-3.5 h-3.5" />
                   <span>Official Home</span>
-                </button>
+                </a>
               )}
 
               {showBackToExplore && (
                 <>
                   {showOfficialHome && <span className="opacity-40">/</span>}
-                  <button
-                    onClick={onBackToExplore}
+                  <a
+                    href="/explore"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onBackToExplore();
+                    }}
                     className="font-bold opacity-75 hover:opacity-100 transition-opacity flex items-center gap-1"
                   >
                     <ArrowLeft className="w-3 h-3" />
                     <span>Explore</span>
-                  </button>
+                  </a>
                 </>
               )}
 

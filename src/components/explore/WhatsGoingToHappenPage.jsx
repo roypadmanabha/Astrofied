@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import ExploreHeader from './ExploreHeader';
-import { formatAstrofiedText } from './formatAstrofiedText';
 import { 
   getInitialForecastsDataSync, 
   getForecastsData, 
@@ -58,7 +57,9 @@ export default function WhatsGoingToHappenPage({ onBackToHome, onBackToExplore }
           if (parsed && Array.isArray(parsed.upcomingForecasts)) {
             setForecastsData(parsed);
           }
-        } catch {}
+        } catch {
+          // Ignore malformed storage JSON
+        }
       }
     };
 

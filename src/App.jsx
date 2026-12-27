@@ -25,26 +25,31 @@ import Newsfied from './components/Newsfied';
 import ProtectedCanvasImage from './components/ProtectedCanvasImage';
 import { FestiveEmblem, FestiveWordmark } from './components/FestiveBrandLogo';
 import FestiveSantaFlyby from './components/FestiveSantaFlyby';
+import ExploreAstrofied from './components/explore/ExploreAstrofied';
+import PoliticalAnalysisPage from './components/explore/PoliticalAnalysisPage';
+import TransitPage from './components/explore/TransitPage';
+import AcademyPage from './components/AcademyPage';
+import AcademyEnrollPage from './components/AcademyEnrollPage';
 import { getWhatsAppLink } from './lib/constants';
+import { applyDocumentSeo, resolveSeoForRoute } from './lib/seoConfig';
 
 const LegalModal = lazy(() => import('./components/LegalModal'));
 const ExploreModal = lazy(() => import('./components/ExploreModal'));
 const NewsfiedAdmin = lazy(() => import('./components/NewsfiedAdmin'));
-const ExploreAstrofied = lazy(() => import('./components/explore/ExploreAstrofied'));
-const PoliticalAnalysisPage = lazy(() => import('./components/explore/PoliticalAnalysisPage'));
 const WeeklyRashifalPage = lazy(() => import('./components/explore/WeeklyRashifalPage'));
 const WhatsGoingToHappenPage = lazy(() => import('./components/explore/WhatsGoingToHappenPage'));
-const TransitPage = lazy(() => import('./components/explore/TransitPage'));
-const AcademyPage = lazy(() => import('./components/AcademyPage'));
-const AcademyEnrollPage = lazy(() => import('./components/AcademyEnrollPage'));
 
-const checkIsAdminPath = () => {
-  if (typeof window === 'undefined') return false;
-  const isLocalhost =
-    window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-  if (!isLocalhost) return false;
-  const hash = window.location.hash.toLowerCase();
-  const path = window.location.pathname.toLowerCase();
+const checkIsAdminPath = (pathArg, hashArg) => {
+  if (typeof window === 'undefined' && pathArg == null) return false;
+  if (typeof window !== 'undefined') {
+    const isLocalhost =
+      window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    if (!isLocalhost) return false;
+  } else {
+    return false;
+  }
+  const hash = (hashArg ?? window.location.hash).toLowerCase();
+  const path = (pathArg ?? window.location.pathname).toLowerCase();
   return (
     hash === '#admin' ||
     hash === '#admin/' ||
@@ -59,9 +64,10 @@ const checkIsAdminPath = () => {
   );
 };
 
-const getAcademyRoute = () => {
-  if (typeof window === 'undefined') return null;
-  const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+const getAcademyRoute = (pathArg) => {
+  const rawPath = pathArg ?? (typeof window !== 'undefined' ? window.location.pathname : '');
+  if (!rawPath) return null;
+  const path = rawPath.toLowerCase().replace(/\/+$/, '');
   if (path === '/academy' || path.endsWith('/academy')) {
     return { mode: 'hub', slug: '' };
   }
@@ -72,9 +78,18 @@ const getAcademyRoute = () => {
   return null;
 };
 
-const getExploreRoute = () => {
-  if (typeof window === 'undefined') return null;
-  const hash = window.location.hash.toLowerCase().replace(/\/+$/, '');
+const getExploreRoute = (pathArg, hashArg) => {
+  const rawPath = pathArg ?? (typeof window !== 'undefined' ? window.location.pathname : '');
+  const rawHash = hashArg ?? (typeof window !== 'undefined' ? window.location.hash : '');
+  const path = rawPath.toLowerCase().replace(/\/+$/, '') || '/';
+  const hash = rawHash.toLowerCase().replace(/\/+$/, '');
+
+  if (path === '/explore') return 'hub';
+  if (path === '/explore/political') return 'political';
+  if (path === '/explore/rashifal' || path === '/explore/weekly-rashifal') return 'rashifal';
+  if (path === '/explore/forecasts' || path === '/explore/whats-going-to-happen') return 'forecasts';
+  if (path === '/explore/transits' || path === '/explore/transit') return 'transits';
+
   if (hash === '#explore') return 'hub';
   if (hash === '#explore/political' || hash === '#political-analysis' || hash === '#political') return 'political';
   if (hash === '#explore/rashifal' || hash === '#explore/weekly-rashifal' || hash === '#rashifal' || hash === '#weekly-rashifal') return 'rashifal';
@@ -91,37 +106,59 @@ const WHY_SJ_TEXT = `We offer trusted and result-oriented astrological services 
 
 const ABOUT_US_TEXT = `Astrofied, established in late 2019, is a trusted astrological center founded and led by Prasanta Chakraborty, a highly skilled and experienced astrologer with over 7 years of professional practice. He specialises in Vedic Astrology, KP (Krishnamurti Paddhati), Nadi Astrology, Bhrigu Nandi Nadi, Jaimini, Parashari systems, and Palmistry, offering complete and detailed guidance based on deep analysis and practical understanding. Our mission is to carefully understand each client's problems, identify the root cause, and guide them toward the best possible path according to their destiny. We combine traditional astrological wisdom with logical and systematic techniques to provide clear, honest, and result-oriented guidance. We never force clients to purchase remedies from us, if remedies are required, we simply suggest them, and the choice always remains with the client. Starting from Tripura, we are now expanding our services to other states across India. Consultations are available in Bengali, Hindi, and English through telephonic sessions. With numerous satisfied clients who have found clarity and direction through our guidance, we continue to work towards creating a positive impact in the society. Book your consultation today, because one small decision at the right time can create a powerful change in your life.`;
 
-function MainContent() {
+function MainContent({ ssrPath = null }) {
   const [showFullAbout, setShowFullAbout] = useState(false);
   const [legalModal, setLegalModal] = useState({ isOpen: false, title: '', content: '' });
   const [isDetailsModalOpen, setIsDetailsModalOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-  const [isAdminView, setIsAdminView] = useState(checkIsAdminPath);
-  const [academyRoute, setAcademyRoute] = useState(getAcademyRoute);
+  const [isAdminView, setIsAdminView] = useState(() => checkIsAdminPath(ssrPath));
+  const [academyRoute, setAcademyRoute] = useState(() => getAcademyRoute(ssrPath));
   const isAcademyView = Boolean(academyRoute);
-  const [exploreRoute, setExploreRoute] = useState(getExploreRoute);
+  const [exploreRoute, setExploreRoute] = useState(() => getExploreRoute(ssrPath, ssrPath != null ? '' : undefined));
+
+  const navigateToPublicPath = (targetPath, nextExploreRoute = null) => {
+    if (typeof window !== 'undefined') {
+      window.history.pushState({}, '', targetPath);
+      window.dispatchEvent(new PopStateEvent('popstate'));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    if (nextExploreRoute !== undefined) {
+      setExploreRoute(nextExploreRoute);
+    }
+  };
 
   useEffect(() => {
+    const syncSeo = () => {
+      const seoMeta = resolveSeoForRoute({
+        pathname: window.location.pathname,
+        hash: window.location.hash,
+      });
+      applyDocumentSeo(seoMeta);
+    };
+
     const handleRouteChange = () => {
       setIsAdminView(checkIsAdminPath());
       setAcademyRoute(getAcademyRoute());
       const route = getExploreRoute();
       if (route === 'rashifal' || route === 'forecasts') {
         alert("This section is currently in progress. We will announce once it's live on the website. Thank you for your patience and understanding.");
-        window.location.hash = '#explore';
+        window.history.replaceState({}, '', '/explore');
         setExploreRoute('hub');
+        applyDocumentSeo(resolveSeoForRoute({ pathname: '/explore' }));
         return;
       }
       setExploreRoute(route);
+      syncSeo();
     };
 
     // Check on initial load if directly navigated to rashifal or forecasts
     const initialRoute = getExploreRoute();
     if (initialRoute === 'rashifal' || initialRoute === 'forecasts') {
       alert("This section is currently in progress. We will announce once it's live on the website. Thank you for your patience and understanding.");
-      window.location.hash = '#explore';
+      window.history.replaceState({}, '', '/explore');
       setExploreRoute('hub');
     }
+
+    syncSeo();
 
     window.addEventListener('hashchange', handleRouteChange);
     window.addEventListener('popstate', handleRouteChange);
@@ -132,15 +169,10 @@ function MainContent() {
   }, []);
 
   useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-
     const handleOpenLegalEvent = (e) => openLegalModal(e.detail);
     window.addEventListener('openLegalModal', handleOpenLegalEvent);
 
     return () => {
-      window.removeEventListener('resize', checkMobile);
       window.removeEventListener('openLegalModal', handleOpenLegalEvent);
     };
   }, []);
@@ -480,48 +512,36 @@ If you have any questions regarding this Privacy Policy or how your data is hand
         )}
 
         <main className={`relative z-10 ${exploreRoute && !isDarkMode ? 'bg-white' : ''}`}>
+          {exploreRoute === 'hub' && (
+            <ExploreAstrofied
+              onSelectSection={(id) => {
+                navigateToPublicPath(`/explore/${id}`, id);
+              }}
+              onBackToHome={() => {
+                navigateToPublicPath('/', null);
+              }}
+            />
+          )}
+
+          {exploreRoute === 'political' && (
+            <PoliticalAnalysisPage
+              onBackToHome={() => {
+                navigateToPublicPath('/', null);
+              }}
+              onBackToExplore={() => {
+                navigateToPublicPath('/explore', 'hub');
+              }}
+            />
+          )}
+
           <Suspense fallback={<div className="min-h-screen" />}>
-            {exploreRoute === 'hub' && (
-              <ExploreAstrofied
-                onSelectSection={(id) => {
-                  window.location.hash = `#explore/${id}`;
-                  setExploreRoute(id);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                onBackToHome={() => {
-                  window.location.hash = '#';
-                  setExploreRoute(null);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-              />
-            )}
-
-            {exploreRoute === 'political' && (
-              <PoliticalAnalysisPage
-                onBackToHome={() => {
-                  window.location.hash = '#';
-                  setExploreRoute(null);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                onBackToExplore={() => {
-                  window.location.hash = '#explore';
-                  setExploreRoute('hub');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-              />
-            )}
-
             {exploreRoute === 'rashifal' && (
               <WeeklyRashifalPage
                 onBackToHome={() => {
-                  window.location.hash = '#';
-                  setExploreRoute(null);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  navigateToPublicPath('/', null);
                 }}
                 onBackToExplore={() => {
-                  window.location.hash = '#explore';
-                  setExploreRoute('hub');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  navigateToPublicPath('/explore', 'hub');
                 }}
               />
             )}
@@ -529,33 +549,25 @@ If you have any questions regarding this Privacy Policy or how your data is hand
             {exploreRoute === 'forecasts' && (
               <WhatsGoingToHappenPage
                 onBackToHome={() => {
-                  window.location.hash = '#';
-                  setExploreRoute(null);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  navigateToPublicPath('/', null);
                 }}
                 onBackToExplore={() => {
-                  window.location.hash = '#explore';
-                  setExploreRoute('hub');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-              />
-            )}
-
-            {exploreRoute === 'transits' && (
-              <TransitPage
-                onBackToHome={() => {
-                  window.location.hash = '#';
-                  setExploreRoute(null);
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                onBackToExplore={() => {
-                  window.location.hash = '#explore';
-                  setExploreRoute('hub');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                  navigateToPublicPath('/explore', 'hub');
                 }}
               />
             )}
           </Suspense>
+
+          {exploreRoute === 'transits' && (
+            <TransitPage
+              onBackToHome={() => {
+                navigateToPublicPath('/', null);
+              }}
+              onBackToExplore={() => {
+                navigateToPublicPath('/explore', 'hub');
+              }}
+            />
+          )}
         </main>
 
         <Footer onOpenLegal={openLegalModal} />
@@ -592,9 +604,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
         isDetailsModalOpen={isDetailsModalOpen}
         setIsDetailsModalOpen={setIsDetailsModalOpen}
         onOpenExplore={() => {
-          window.location.hash = '#explore';
-          setExploreRoute('hub');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          navigateToPublicPath('/explore', 'hub');
         }}
       />
 
@@ -602,33 +612,23 @@ If you have any questions regarding this Privacy Policy or how your data is hand
       <section id="why-astrofied" className={`py-12 sm:py-16 md:py-18 lg:py-20 overflow-hidden ${isDarkMode ? '' : 'bg-white'}`}>
         <div className="container mx-auto px-4 sm:px-6">
           <div className="flex flex-col-reverse xl:flex-row items-center gap-8 xl:gap-16">
-            <motion.div
-              initial={{ opacity: 0.8, x: -10 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
+            <div
               className="hidden xl:flex w-full xl:w-5/12 aspect-square glass rounded-full overflow-hidden shadow-2xl relative items-center justify-center p-4 border-4 border-gold/30"
             >
-              <motion.div
-                className="w-full h-full will-change-transform flex items-center justify-center"
-                animate={{ rotate: 360 }}
-                transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+              <div
+                className="w-full h-full will-change-transform flex items-center justify-center animate-[spin_20s_linear_infinite]"
               >
                 <ProtectedCanvasImage
                   src={zodiacWheel}
-                  alt="Zodiac Wheel"
+                  alt="Traditional Vedic astrology zodiac wheel"
                   className="w-full h-full object-contain"
                   loading="lazy"
                 />
-              </motion.div>
+              </div>
               <div className="absolute inset-0 bg-gold/5 rounded-full pointer-events-none" />
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0.8, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-50px" }}
-              transition={{ duration: 0.4, ease: "easeOut" }}
+            <div
               className="w-full xl:w-7/12"
             >
               <div className="flex flex-col sm:flex-row items-center gap-3 mb-6 md:mb-8">
@@ -641,7 +641,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
                     loading="lazy"
                   />
                 </FestiveEmblem>
-                <h1 className="text-3xl sm:text-4xl md:text-4xl lg:text-5xl xl:text-7xl font-bold leading-tight">
+                <h2 className="text-3xl sm:text-4xl md:text-4xl lg:text-5xl xl:text-7xl font-bold leading-tight">
                   Why{' '}
                   <FestiveWordmark
                     isDarkMode={isDarkMode}
@@ -650,7 +650,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
                     compact
                     className="font-bold"
                   />
-                </h1>
+                </h2>
               </div>
               <div className="text-base md:text-lg leading-relaxed text-justify opacity-80 whitespace-pre-line font-mulish relative">
                 <p>{WHY_SJ_TEXT.slice(0, 301)} ...</p>
@@ -664,7 +664,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
               >
                 Read More
               </button>
-            </motion.div>
+            </div>
           </div>
         </div>
       </section>
@@ -844,10 +844,10 @@ If you have any questions regarding this Privacy Policy or how your data is hand
   );
 }
 
-function App() {
+function App({ ssrPath = null }) {
   return (
     <ThemeProvider>
-      <MainContent />
+      <MainContent ssrPath={ssrPath} />
     </ThemeProvider>
   );
 }

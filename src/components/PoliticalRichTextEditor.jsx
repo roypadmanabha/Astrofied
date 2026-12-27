@@ -47,7 +47,7 @@ export default function PoliticalRichTextEditor({
   placeholder = 'Enter description text...',
   isDarkMode = false,
   label = 'Description Text',
-  rows = 4
+  rows: _rows = 4
 }) {
   const [activePopover, setActivePopover] = useState(null); // 'color' | 'link' | null
   const [editorTheme, setEditorTheme] = useState(isDarkMode ? 'dark' : 'light'); // 'light' | 'dark'
@@ -67,7 +67,10 @@ export default function PoliticalRichTextEditor({
 
   // Sync editor theme when parent theme changes
   useEffect(() => {
-    setEditorTheme(isDarkMode ? 'dark' : 'light');
+    const raf = requestAnimationFrame(() => {
+      setEditorTheme(isDarkMode ? 'dark' : 'light');
+    });
+    return () => cancelAnimationFrame(raf);
   }, [isDarkMode]);
 
   // Sync value into contentEditable when outside value changes
@@ -137,7 +140,7 @@ export default function PoliticalRichTextEditor({
     editorRef.current.focus();
     try {
       document.execCommand('styleWithCSS', false, true);
-    } catch {}
+    } catch { /* ignore */ }
     document.execCommand(cmd, false, val);
     handleInput();
   };
@@ -150,7 +153,7 @@ export default function PoliticalRichTextEditor({
     try {
       document.execCommand('styleWithCSS', false, true);
       document.execCommand('foreColor', false, normalized);
-    } catch {}
+    } catch { /* ignore */ }
 
     handleInput();
     setActivePopover(null);
@@ -187,7 +190,7 @@ export default function PoliticalRichTextEditor({
     try {
       document.execCommand('removeFormat', false, null);
       document.execCommand('unlink', false, null);
-    } catch {}
+    } catch { /* ignore */ }
     handleInput();
   };
 

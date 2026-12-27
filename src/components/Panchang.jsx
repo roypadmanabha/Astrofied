@@ -199,7 +199,7 @@ class PanchangAPI {
 export default function Panchang() {
   const { isDarkMode } = useTheme();
   const [data, setData] = useState(null);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     // Try backend API first, fall back to client-side astronomical calculation

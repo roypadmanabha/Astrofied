@@ -1,30 +1,6 @@
-import React, { useEffect, useState, useId } from 'react';
-import { FESTIVAL_IDS, getActiveFestival, isMainPageRoute } from '../lib/festivalTheme';
-
-/**
- * Subscribes cleanly to the active festival schedule (IST midnight boundaries,
- * main-page route guard, and optional `?festival=...` URL preview changes).
- */
-export function useActiveFestival(enabled = true) {
-  const resolve = () => (enabled && isMainPageRoute() ? getActiveFestival() : null);
-  const [festival, setFestival] = useState(resolve);
-
-  useEffect(() => {
-    const sync = () => setFestival(enabled && isMainPageRoute() ? getActiveFestival() : null);
-    sync();
-
-    window.addEventListener('popstate', sync);
-    window.addEventListener('hashchange', sync);
-    const intervalId = window.setInterval(sync, 60_000);
-    return () => {
-      window.removeEventListener('popstate', sync);
-      window.removeEventListener('hashchange', sync);
-      window.clearInterval(intervalId);
-    };
-  }, [enabled]);
-
-  return festival;
-}
+import React, { useId } from 'react';
+import { FESTIVAL_IDS } from '../lib/festivalTheme';
+import { useActiveFestival } from '../lib/useActiveFestival';
 
 const GRADIENT_PRESETS = {
   light: {
@@ -354,8 +330,9 @@ export function FestiveWordmark({
   style = {},
   suffix = '',
   enabled = true,
-  as: Component = 'span',
+  as = 'span',
 }) {
+  const Tag = as;
   const festival = useActiveFestival(enabled);
   const uid = useId().replace(/:/g, '');
   const gradient = getGradientPair(isDarkMode, lightTone, darkTone);
@@ -371,7 +348,7 @@ export function FestiveWordmark({
 
   if (!festival) {
     return (
-      <Component
+      <Tag
         className={`font-nunito force-nunito ${className}`}
         style={{
           fontFamily: '"Nunito", "Nunito Rounded", sans-serif',
@@ -380,7 +357,7 @@ export function FestiveWordmark({
         }}
       >
         Astrofied{suffix}
-      </Component>
+      </Tag>
     );
   }
 
@@ -398,7 +375,7 @@ export function FestiveWordmark({
   };
 
   return (
-    <Component
+    <Tag
       className={`font-nunito force-nunito inline-flex items-baseline whitespace-nowrap ${className}`}
       style={{
         fontFamily: '"Nunito", "Nunito Rounded", sans-serif',
@@ -412,6 +389,6 @@ export function FestiveWordmark({
       </span>
       {renderFestiveO()}
       <span style={gradientSpanStyle(gradient.right)}>fied{suffix}</span>
-    </Component>
+    </Tag>
   );
 }

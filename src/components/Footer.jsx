@@ -13,6 +13,7 @@ export default function Footer({ onOpenLegal, forceLightMode = false, isJournals
 
     const socialLinks = [
         {
+            name: 'Instagram',
             icon: (
                 <svg viewBox="0 0 24 24" className={isJournalsPage ? "w-3 h-3 sm:w-4 sm:h-4 md:w-8 md:h-8" : "w-[18px] h-[18px] md:w-8 md:h-8"}>
                     <defs>
@@ -30,6 +31,7 @@ export default function Footer({ onOpenLegal, forceLightMode = false, isJournals
             href: 'https://instagram.com/myastrofied'
         },
         {
+            name: 'YouTube',
             icon: (
                 <svg viewBox="0 0 24 24" className={isJournalsPage ? "w-3.5 h-3.5 sm:w-5 sm:h-5 md:w-9 md:h-9" : "w-[20px] h-[20px] md:w-9 md:h-9"}>
                     <path fill="#FF0000" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z" />
@@ -39,6 +41,7 @@ export default function Footer({ onOpenLegal, forceLightMode = false, isJournals
             href: 'https://www.youtube.com/channel/UC4qpHGM_v7YqlT0OvjfLYqg'
         },
         {
+            name: 'Facebook',
             icon: (
                 <svg viewBox="0 0 24 24" className={isJournalsPage ? "w-3.5 h-3.5 sm:w-5 sm:h-5 md:w-9 md:h-9" : "w-[20px] h-[20px] md:w-9 md:h-9"}>
                     <path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
@@ -126,14 +129,14 @@ export default function Footer({ onOpenLegal, forceLightMode = false, isJournals
                             Contact Details
                         </h4>
                         <div className={`flex flex-col ${isJournalsPage ? 'gap-1 md:gap-4' : 'gap-4'}`}>
-                            <button onClick={() => window.location.href = `tel:${CONTACT_PHONE.replace(/\s+/g, '')}`} className={`flex items-center ${isJournalsPage ? 'gap-1 md:gap-3' : 'gap-3'} ${isDarkMode ? 'hover:text-gold' : ''} transition-colors bg-transparent border-none p-0 cursor-pointer`}>
+                            <a href={`tel:${CONTACT_PHONE.replace(/\s+/g, '')}`} className={`flex items-center ${isJournalsPage ? 'gap-1 md:gap-3' : 'gap-3'} ${isDarkMode ? 'hover:text-gold' : ''} transition-colors cursor-pointer`}>
                                 <Phone className={`${isJournalsPage ? 'w-2 h-2 sm:w-3 sm:h-3 md:w-5 md:h-5 shrink-0' : 'w-4 h-4 md:w-5 md:h-5'} ${isDarkMode ? 'text-gold' : (isJournalsPage ? 'text-[#591000]' : 'text-[#A30000]')}`} />
                                 <span className={`${isJournalsPage ? 'text-[6px] sm:text-[8px] md:text-sm lg:text-lg break-all' : 'text-xs md:text-sm lg:text-lg'}`}>{CONTACT_PHONE}</span>
-                            </button>
-                            <button onClick={() => window.location.href = 'mailto:contact.astrofied@gmail.com'} className={`flex items-center ${isJournalsPage ? 'gap-1 md:gap-3' : 'gap-3'} ${isDarkMode ? 'hover:text-gold' : ''} transition-colors bg-transparent border-none p-0 cursor-pointer text-left`}>
+                            </a>
+                            <a href="mailto:contact.astrofied@gmail.com" className={`flex items-center ${isJournalsPage ? 'gap-1 md:gap-3' : 'gap-3'} ${isDarkMode ? 'hover:text-gold' : ''} transition-colors cursor-pointer text-left`}>
                                 <Mail className={`${isJournalsPage ? 'w-2 h-2 sm:w-3 sm:h-3 md:w-5 md:h-5 shrink-0' : 'w-4 h-4 md:w-5 md:h-5'} ${isDarkMode ? 'text-gold' : (isJournalsPage ? 'text-[#591000]' : 'text-[#A30000]')}`} />
                                 <span className={`${isJournalsPage ? 'text-[6px] sm:text-[8px] md:text-sm lg:text-lg break-all' : 'text-xs md:text-sm lg:text-lg'}`}>contact.astrofied@gmail.com</span>
-                            </button>
+                            </a>
                         </div>
                     </div>
 
@@ -150,33 +153,38 @@ export default function Footer({ onOpenLegal, forceLightMode = false, isJournals
                         >
                             Address
                         </h4>
-                        <button
-                            onClick={() => window.open('https://maps.google.com/?q=GFHW%2BX6W+Udaipur,+Tripura', '_blank')}
-                            className={`flex items-start ${isJournalsPage ? 'gap-1 md:gap-3' : 'gap-3'} ${isDarkMode ? 'hover:text-gold' : ''} transition-colors block bg-transparent border-none p-0 cursor-pointer text-left`}
+                        <a
+                            href="https://maps.google.com/?q=GFHW%2BX6W+Udaipur,+Tripura"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`flex items-start ${isJournalsPage ? 'gap-1 md:gap-3' : 'gap-3'} ${isDarkMode ? 'hover:text-gold' : ''} transition-colors cursor-pointer text-left`}
                         >
                             <MapPin className={`${isJournalsPage ? 'w-2 h-2 sm:w-3 sm:h-3 md:w-5 md:h-5 mt-0 shrink-0' : 'w-4 h-4 md:w-5 md:h-5 mt-1 shrink-0'} ${isDarkMode ? 'text-gold' : (isJournalsPage ? 'text-[#591000]' : 'text-[#A30000]')}`} />
                             <address className={`not-italic ${isJournalsPage ? 'text-[6px] sm:text-[8px] md:text-sm lg:text-lg leading-tight' : 'text-xs md:text-sm lg:text-lg'}`}>
                                 Dakbanglow Road, near Rajarshi Hall,<br className={isJournalsPage ? "hidden md:block" : ""} />
                                 Udaipur, Gomati, Tripura - 799120
                             </address>
-                        </button>
+                        </a>
                     </div>
 
                 </div>
 
                 <div className={`flex justify-center ${isJournalsPage ? 'gap-6 sm:gap-8 md:gap-16 mb-4 md:mb-8' : 'gap-12 md:gap-16 mb-6 md:mb-10'}`}>
                     {socialLinks.map((social, index) => (
-                        <motion.button
+                        <motion.a
                             key={index}
-                            onClick={() => window.open(social.href, '_blank')}
-                            className="flex items-center justify-center cursor-pointer relative group bg-transparent border-none p-0"
+                            href={social.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Astrofied on ${social.name}`}
+                            className="flex items-center justify-center cursor-pointer relative group p-0"
                             whileHover={{ scale: 1.5 }}
                             transition={{ type: "spring", stiffness: 400, damping: 10 }}
                         >
                             <span className="relative z-10 flex items-center justify-center">
                                 {social.icon}
                             </span>
-                        </motion.button>
+                        </motion.a>
                     ))}
                 </div>
 

@@ -1,7 +1,6 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import Sitemap from 'vite-plugin-sitemap'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -152,7 +151,7 @@ function newsfiedDevPlugin() {
 
                 const saveBase64Image = (imgData) => {
                   if (imgData && typeof imgData === 'string' && imgData.startsWith('data:image')) {
-                    const matches = imgData.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
+                    const matches = imgData.match(/^data:([A-Za-z-+/]+);base64,(.+)$/);
                     if (matches && matches.length === 3) {
                       const ext = matches[1].split('/')[1]?.replace('jpeg', 'jpg') || 'png';
                       const filename = `pol_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${ext}`;
@@ -241,7 +240,7 @@ function newsfiedDevPlugin() {
               if (payload.image && payload.image.startsWith('data:image')) {
                 try {
                   fs.mkdirSync(imagesDirPath, { recursive: true });
-                  const matches = payload.image.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
+                  const matches = payload.image.match(/^data:([A-Za-z-+/]+);base64,(.+)$/);
                   if (matches && matches.length === 3) {
                     const ext = matches[1].split('/')[1]?.replace('jpeg', 'jpg') || 'png';
                     const filename = `news_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${ext}`;
@@ -302,7 +301,7 @@ function newsfiedDevPlugin() {
               if (payload.image && payload.image.startsWith('data:image')) {
                 try {
                   fs.mkdirSync(imagesDirPath, { recursive: true });
-                  const matches = payload.image.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
+                  const matches = payload.image.match(/^data:([A-Za-z-+/]+);base64,(.+)$/);
                   if (matches && matches.length === 3) {
                     const ext = matches[1].split('/')[1]?.replace('jpeg', 'jpg') || 'png';
                     const filename = `news_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${ext}`;
@@ -375,13 +374,10 @@ function newsfiedDevPlugin() {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [
     react(),
     tailwindcss(),
-    Sitemap({
-      hostname: 'https://astrofied.netlify.app'
-    }),
     newsfiedDevPlugin()
   ],
   server: {
@@ -390,14 +386,16 @@ export default defineConfig({
   build: {
     sourcemap: false,
     assetsInlineLimit: 24576,
-    rollupOptions: {
-      output: {
-        entryFileNames: 'm/[hash].js',
-        chunkFileNames: 'm/[hash].js',
-        assetFileNames: 'm/[hash][extname]',
-      },
-    },
+    rollupOptions: isSsrBuild
+      ? {}
+      : {
+          output: {
+            entryFileNames: 'm/[hash].js',
+            chunkFileNames: 'm/[hash].js',
+            assetFileNames: 'm/[hash][extname]',
+          },
+        },
   },
-  // Relative base path ensures compatibility across all hosting platforms (Netlify, GH Pages, etc.)
-  base: './',
-})
+  // Root base path keeps asset & module resolution reliable across all nested public routes (/explore/*, /academy/*)
+  base: '/',
+}))

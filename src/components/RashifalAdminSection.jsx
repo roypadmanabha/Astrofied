@@ -74,7 +74,7 @@ export default function RashifalAdminSection({ showToast }) {
 
     rawLines.forEach(line => {
       // Strip leading numbering like "1. ", "1) ", "- ", "• ", "* "
-      const cleanPoint = line.replace(/^(\d+[\.\)]|[-*•])\s*/, '').trim();
+      const cleanPoint = line.replace(/^(\d+[.)]|[-*•])\s*/, '').trim();
       if (cleanPoint) {
         parsedPoints.push(cleanPoint);
       }
@@ -395,7 +395,7 @@ export default function RashifalAdminSection({ showToast }) {
               </div>
 
               <div className="grid grid-cols-3 xs:grid-cols-4 sm:grid-cols-6 lg:flex lg:flex-col gap-1.5 max-h-none lg:max-h-[460px] lg:overflow-y-auto pr-0 lg:pr-1">
-                {rashifalData.rashis.map((r, i) => (
+                {rashifalData.rashis.map((r) => (
                   <button
                     key={r.id}
                     type="button"

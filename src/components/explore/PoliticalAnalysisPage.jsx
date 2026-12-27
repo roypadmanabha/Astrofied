@@ -6,7 +6,6 @@ import {
 import { useTheme } from '../../context/ThemeContext';
 import ExploreHeader from './ExploreHeader';
 import ProtectedCanvasImage from '../ProtectedCanvasImage';
-import { formatAstrofiedText } from './formatAstrofiedText';
 import { politicalCategories } from '../../data/politicalAnalysisData';
 import { 
   getPoliticalPredictions, 

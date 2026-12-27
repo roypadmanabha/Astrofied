@@ -367,7 +367,7 @@ export default function AcademyEnrollPage({ courseSlug }) {
         message: `Thank you, ${formData.firstName.trim()}! Your enrollment application for ${course.title} has been submitted successfully.`
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
-    } catch (err) {
+    } catch (_err) {
       setSubmitStatus({
         type: 'error',
         message:

@@ -222,7 +222,7 @@ export default function Testimonials() {
                 </button>
             </div>
 
-            <style jsx>{`
+            <style>{`
                 .no-scrollbar::-webkit-scrollbar {
                     display: none;
                 }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
 import { Plus, Minus } from 'lucide-react';
@@ -61,14 +61,6 @@ const formatAstrofied = (text, isDarkMode = false) => {
 export default function FAQs() {
     const { isDarkMode } = useTheme();
     const [openIndex, setOpenIndex] = useState(0); // First one open by default
-    const [isMobile, setIsMobile] = useState(false);
-
-    useEffect(() => {
-        const checkMobile = () => setIsMobile(window.innerWidth < 768);
-        checkMobile();
-        window.addEventListener('resize', checkMobile);
-        return () => window.removeEventListener('resize', checkMobile);
-    }, []);
 
     const toggleFAQ = (index) => {
         setOpenIndex(openIndex === index ? null : index);

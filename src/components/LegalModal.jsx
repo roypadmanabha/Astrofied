@@ -86,7 +86,7 @@ const LegalModal = ({ isOpen, onClose, title, content }) => {
                 )}
             </AnimatePresence>
 
-            <style jsx>{`
+            <style>{`
                 .custom-scrollbar::-webkit-scrollbar {
                     width: 6px;
                 }
