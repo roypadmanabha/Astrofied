@@ -128,6 +128,7 @@ export async function publishNewsfiedPost(newPost) {
     title: newPost.title.trim(),
     content: newPost.content.trim(),
     image: newPost.image || '',
+    imageAspectRatio: newPost.imageAspectRatio || '1:1',
     gradient: newPost.gradient || 'from-[#fbb034] via-[#ff9900] to-[#ff5e36]',
     istFormatted: newPost.istFormatted || getCurrentISTFormatted(),
     timestamp: Date.now(),
@@ -186,13 +187,13 @@ export async function deleteNewsfiedPost(postId) {
 }
 
 /**
- * Update the image of an existing post.
+ * Update the image (and optional aspect ratio) of an existing post.
  */
-export async function updateNewsfiedPostImage(postId, newImage) {
+export async function updateNewsfiedPostImage(postId, newImage, imageAspectRatio = '1:1') {
   const apiRes = await requestNewsfiedApi(`/api/newsfied/${postId}/image`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ image: newImage }),
+    body: JSON.stringify({ image: newImage, imageAspectRatio }),
   });
 
   if (!apiRes.ok) {
@@ -206,16 +207,16 @@ export async function updateNewsfiedPostImage(postId, newImage) {
     let list = cached !== null ? JSON.parse(cached) : [...initialData];
     const updated = list.map((p) => {
       if (String(p.id) === String(postId)) {
-        return { ...p, image: finalImage };
+        return { ...p, image: finalImage, imageAspectRatio };
       }
       return p;
     });
     localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     window.dispatchEvent(new CustomEvent(SYNC_EVENT, { detail: updated }));
-    return { success: true, image: finalImage };
+    return { success: true, image: finalImage, imageAspectRatio };
   } catch (err) {
     console.error('Failed to update post image in localStorage:', err);
-    return { success: true, image: finalImage };
+    return { success: true, image: finalImage, imageAspectRatio };
   }
 }
 

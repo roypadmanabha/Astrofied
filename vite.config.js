@@ -19,6 +19,16 @@ function newsfiedDevPlugin() {
     name: 'vite-plugin-newsfied-api',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
+        // Serve static legal pages cleanly in dev (matching Netlify / GH Pages /privacy & /terms)
+        const cleanUrl = req.url?.split('?')[0]?.replace(/\/+$/, '');
+        if (cleanUrl === '/privacy' || cleanUrl === '/terms') {
+          const legalHtmlPath = path.resolve(__dirname, `public${cleanUrl}/index.html`);
+          if (fs.existsSync(legalHtmlPath)) {
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            return fs.createReadStream(legalHtmlPath).pipe(res);
+          }
+        }
+
         // Direct image serving helper for /newsfied-images/ (including when called from /admin or nested routes)
         if (req.url && req.url.includes('/newsfied-images/')) {
           const filename = req.url.split('/newsfied-images/')[1].split('?')[0];
@@ -268,6 +278,7 @@ function newsfiedDevPlugin() {
                   title: payload.title || '',
                   content: payload.content || '',
                   image: payload.image || '',
+                  imageAspectRatio: payload.imageAspectRatio || '1:1',
                   gradient: payload.gradient || 'from-[#fbb034] via-[#ff9900] to-[#ff5e36]',
                   istFormatted: payload.istFormatted || '',
                   timestamp: payload.timestamp || Date.now(),

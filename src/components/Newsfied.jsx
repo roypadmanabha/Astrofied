@@ -6,6 +6,7 @@ import { getNewsfiedPosts, subscribeToNewsfied, getInitialPostsSync, getNewsfied
 import defaultNewsImg from '../assets/newsfied-default.webp';
 import ProtectedCanvasImage from './ProtectedCanvasImage';
 import RichContent, { stripRichFormatting } from '../lib/renderRichContent';
+import { getImageAspectClass } from './ImageCropModal';
 
 export default function Newsfied({ onOpenAdmin }) {
   const { isDarkMode } = useTheme();
@@ -355,8 +356,8 @@ export default function Newsfied({ onOpenAdmin }) {
                   }`}
                 >
                   <div className="flex flex-col gap-3">
-                    {/* Card Top: Image / Banner (Square 1:1 ratio) */}
-                    <div className={`w-full aspect-square rounded-[16px] sm:rounded-[18px] overflow-hidden relative shadow-inner bg-black/10 select-none border ${
+                    {/* Card Top: Image / Banner (Respects cropped 3:4, 1:1, or 4:5 ratio) */}
+                    <div className={`w-full ${getImageAspectClass(post.imageAspectRatio)} rounded-[16px] sm:rounded-[18px] overflow-hidden relative shadow-inner bg-black/10 select-none border ${
                       isDarkMode ? 'border-white' : 'border-[#A30000]'
                     }`}>
                       <ProtectedCanvasImage

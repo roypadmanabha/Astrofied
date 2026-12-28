@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { House, LogOut, Search, X, AlertCircle, Play, Pause, ChevronsLeft } from 'lucide-react';
+import { House, LogOut, Search, X, AlertCircle, Play, Pause } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { createClient } from '@supabase/supabase-js';
 import journalsCollage from '../assets/journal-hero-new.webp';
@@ -26,10 +26,55 @@ import mercuryHousesImg from '../assets/journals/mercury_in_houses_cover.webp';
 import marsHouseImg from '../assets/journals/mars_in_houses.webp';
 import sunHouseImg from '../assets/journals/sun_in_houses.webp';
 import moonHouseImg from '../assets/journals/moon_in_houses.webp';
+import rashifal2027CoverImg from '../assets/journals/astrofied-2027-rashifal-cover.webp';
 import ProtectedCanvasImage from './ProtectedCanvasImage';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://tbavyzcyjkkxnhctkiwo.supabase.co';
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRiYXZ5emN5amtreG5oY3RraXdvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgwNjg5ODgsImV4cCI6MjA5MzY0NDk4OH0.a0cMgX9qDRzOKujWkVpzau0b-frV6tPCZeyvAYJ9hbc';
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '31627390806-q78ra1qrirg5740qrula9o2k93c6sqdv.apps.googleusercontent.com';
+
+async function generateGoogleNonce() {
+  const bytes = new Uint8Array(32);
+  window.crypto.getRandomValues(bytes);
+  const rawNonce = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(rawNonce));
+  const hashedNonce = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
+  return { rawNonce, hashedNonce };
+}
+
+function ensureGoogleGsiLoaded(timeoutMs = 5000) {
+  return new Promise((resolve) => {
+    if (window.google?.accounts?.id) {
+      resolve(true);
+      return;
+    }
+
+    const start = Date.now();
+    const check = () => {
+      if (window.google?.accounts?.id) {
+        resolve(true);
+        return;
+      }
+      if (Date.now() - start >= timeoutMs) {
+        resolve(false);
+        return;
+      }
+      window.setTimeout(check, 60);
+    };
+
+    if (!document.querySelector('script[src*="accounts.google.com/gsi/client"]')) {
+      const script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.defer = true;
+      script.onload = () => resolve(Boolean(window.google?.accounts?.id));
+      script.onerror = () => resolve(false);
+      document.head.appendChild(script);
+    } else {
+      check();
+    }
+  });
+}
 
 let supabase;
 try {
@@ -41,20 +86,6 @@ try {
 } catch (error) {
   console.error("Supabase initialization error:", error);
 }
-
-const PowerIcon = ({ className }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    strokeWidth="2.8"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <path d="M18.36 6.64a9 9 0 1 1-12.73 0" stroke="#000000" />
-    <line x1="12" y1="2" x2="12" y2="12" stroke="#FF0000" />
-  </svg>
-);
 
 const getJournalImage = (title, defaultUrl) => {
   if (!title) return defaultUrl || defaultCoverImg;
@@ -75,6 +106,7 @@ const getJournalImage = (title, defaultUrl) => {
   if (t === 'mars in houses' || t === 'mars in all houses') return marsHouseImg;
   if (t === 'sun in houses' || t === 'sun in all houses') return sunHouseImg;
   if (t === 'moon in houses' || t === 'moon in all houses') return moonHouseImg;
+  if (t.includes('2027 rashifal') || t.includes('rashifal 2027')) return rashifal2027CoverImg;
   return defaultUrl || defaultCoverImg;
 };
 
@@ -104,7 +136,7 @@ const JournalCard = ({ journal, idx, isLast, isDarkMode, handleDownload, searchQ
       <div className="flex flex-row items-stretch gap-3 sm:gap-6 md:gap-12">
         {/* Left Side: Title & Image */}
         <div className="w-[45%] flex flex-col items-center justify-center">
-          <h2 className="text-[14px] sm:text-2xl md:text-3xl lg:text-4xl font-bold text-[#A30000] mb-2 sm:mb-4 md:mb-8 text-center leading-tight" style={{ fontFamily: '"Nunito", sans-serif', fontWeight: 700 }}>
+          <h2 className="text-[14px] sm:text-2xl md:text-3xl lg:text-4xl font-mulish font-bold text-[#A30000] mb-2 sm:mb-4 md:mb-8 text-center leading-tight" style={{ fontFamily: '"Mulish", sans-serif', fontWeight: 700 }}>
             <HighlightText text={journal.title} highlight={searchQuery} />
           </h2>
           <div
@@ -232,7 +264,16 @@ const AstrofiedJournals = () => {
   const [showHomeModal, setShowHomeModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showRightClickPopup, setShowRightClickPopup] = useState(false);
+  const [showGoogleSignInModal, setShowGoogleSignInModal] = useState(false);
+  const [gsiReady, setGsiReady] = useState(false);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [signInError, setSignInError] = useState('');
   const toastTimeoutRef = useRef(null);
+  const googleBtnRef = useRef(null);
+  const pendingNonceRef = useRef('');
+  const hashedNonceRef = useRef('');
+  const gsiInitPromiseRef = useRef(null);
+  const handleCredentialRef = useRef(null);
 
   const filteredJournals = journals.filter(journal =>
     journal.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -272,8 +313,19 @@ const AstrofiedJournals = () => {
       const style = document.createElement('style');
       style.id = 'astrofied-journals-lock';
       style.innerHTML = `
+        body.dashboard-active {
+          background: #ffffff !important;
+          color: #000000 !important;
+        }
         body.dashboard-active #root > div > *:not(.astrofied-journals-container):not(.legal-modal-container):not(.whatsapp-btn-container) {
           display: none !important;
+        }
+        body.dashboard-active .astrofied-journals-container .brand-text {
+          font-family: 'Nunito', sans-serif !important;
+          background: linear-gradient(to right, #000000, #FF0000) !important;
+          -webkit-background-clip: text !important;
+          -webkit-text-fill-color: transparent !important;
+          background-clip: text !important;
         }
       `;
       document.head.appendChild(style);
@@ -290,6 +342,24 @@ const AstrofiedJournals = () => {
       if (styleEl) styleEl.remove();
     };
   }, [user]);
+
+  // Lock background scrolling whenever a Journals modal is active
+  useEffect(() => {
+    const isModalOpen = showGoogleSignInModal || showHomeModal || sessionExpired;
+    if (!isModalOpen) return;
+
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    if (window.lenis) window.lenis.stop();
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow || '';
+      document.documentElement.style.overflow = prevHtmlOverflow || '';
+      if (window.lenis) window.lenis.start();
+    };
+  }, [showGoogleSignInModal, showHomeModal, sessionExpired]);
 
   useEffect(() => {
     // Check active session
@@ -341,20 +411,110 @@ const AstrofiedJournals = () => {
     }
   };
 
-  const handleLogin = async () => {
+  handleCredentialRef.current = async (response) => {
+    const idToken = response?.credential;
+    if (!idToken || !supabase) return;
+
+    setIsSigningIn(true);
+    setSignInError('');
+    try {
+      const { error } = await supabase.auth.signInWithIdToken({
+        provider: 'google',
+        token: idToken,
+        nonce: pendingNonceRef.current || undefined,
+      });
+      if (error) {
+        setSignInError(error.message || 'Unable to sign in with Google. Please try again.');
+        setShowGoogleSignInModal(true);
+      } else {
+        setShowGoogleSignInModal(false);
+      }
+    } catch (err) {
+      setSignInError(err?.message || 'Unable to sign in with Google. Please try again.');
+      setShowGoogleSignInModal(true);
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const prepareGoogleGsi = async (forceNewNonce = false) => {
+    if (gsiInitPromiseRef.current && !forceNewNonce) {
+      return gsiInitPromiseRef.current;
+    }
+
+    const promise = (async () => {
+      const ready = await ensureGoogleGsiLoaded();
+      if (!ready || !window.google?.accounts?.id) {
+        return false;
+      }
+
+      if (!pendingNonceRef.current || forceNewNonce) {
+        const { rawNonce, hashedNonce } = await generateGoogleNonce();
+        pendingNonceRef.current = rawNonce;
+        hashedNonceRef.current = hashedNonce;
+      }
+
+      window.google.accounts.id.initialize({
+        client_id: GOOGLE_CLIENT_ID,
+        nonce: hashedNonceRef.current,
+        callback: (res) => handleCredentialRef.current?.(res),
+        auto_select: false,
+        cancel_on_tap_outside: true,
+      });
+
+      setGsiReady(true);
+      return true;
+    })();
+
+    gsiInitPromiseRef.current = promise;
+    return promise;
+  };
+
+  useEffect(() => {
+    if (!user && supabase) {
+      prepareGoogleGsi(true);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (!showGoogleSignInModal || isSigningIn || !googleBtnRef.current) return;
+    if (!gsiReady || !window.google?.accounts?.id) return;
+
+    googleBtnRef.current.innerHTML = '';
+    try {
+      const btnWidth = typeof window !== 'undefined'
+        ? Math.min(280, Math.max(220, window.innerWidth - 110))
+        : 280;
+      window.google.accounts.id.renderButton(googleBtnRef.current, {
+        type: 'standard',
+        theme: isDarkMode ? 'filled_black' : 'outline',
+        size: 'large',
+        text: 'continue_with',
+        shape: 'pill',
+        logo_alignment: 'left',
+        width: btnWidth,
+      });
+    } catch {
+      setSignInError('Unable to render Google Sign-In button. Please try again.');
+    }
+  }, [showGoogleSignInModal, gsiReady, isSigningIn, isDarkMode]);
+
+  const handleLogin = () => {
     if (!supabase) {
       alert("This section is currently being built and refined. We will notify you once it's officially launched!");
       return;
     }
-    await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: window.location.origin + window.location.pathname,
-        queryParams: {
-          prompt: 'select_account consent'
+
+    setSignInError('');
+    setShowGoogleSignInModal(true);
+
+    if (!window.google?.accounts?.id || !pendingNonceRef.current) {
+      prepareGoogleGsi(true).then((ok) => {
+        if (!ok) {
+          setSignInError('Google Sign-In could not load. Please disable any script/ad blocker and try again.');
         }
-      }
-    });
+      });
+    }
   };
 
   const handleLogout = async () => {
@@ -391,26 +551,36 @@ const AstrofiedJournals = () => {
 
   const textContent = "Astrofied Journals has made astrology simpler and more accessible by providing FREE astrological articles, updates, journals, and insights that can be read or downloaded in just one click. Our goal is to spread awareness of authentic and practical astrology in society by making reliable knowledge easy to understand and available to everyone. Through simplified explanations and valuable resources, Astrofied helps people learn astrology with clarity, convenience, and confidence.";
 
-  // --- LOGGED IN STATE: Dashboard UI ---
+  // --- LOGGED IN STATE: Dashboard UI (Light Mode Only) ---
   if (user) {
     return (
-      <div className={`astrofied-journals-container font-['Nunito'] min-h-screen w-full ${isDarkMode ? 'bg-transparent text-white' : 'bg-white text-black'}`}>
+      <div className="astrofied-journals-container relative z-50 font-['Nunito'] min-h-screen w-full bg-white text-black">
         {/* Top Nav */}
-        <header className={`fixed top-0 left-0 w-full z-50 px-3 min-[360px]:px-4 sm:px-6 md:px-12 py-3 sm:py-4 flex justify-between items-center ${isDarkMode ? 'bg-[#1a1a1a]/70' : 'bg-[#F4F1E1]/70'} backdrop-blur-lg border-b shadow-sm ${isDarkMode ? 'border-white/10 shadow-black/20' : 'border-black/10 shadow-black/5'} transition-all duration-300`}>
+        <header className="fixed top-0 left-0 w-full z-50 px-3 min-[360px]:px-4 sm:px-6 md:px-12 py-3 sm:py-4 flex justify-between items-center bg-[#F4F1E1]/85 backdrop-blur-lg border-b border-black/10 shadow-sm shadow-black/5 text-black transition-all duration-300">
           <div className="flex items-center">
             <ProtectedCanvasImage src={logo} alt="Astrofied Logo" className="h-5 sm:h-6 md:h-8 mr-1 sm:mr-1.5 md:mr-4 object-contain" />
-            <h1 className={`text-sm min-[360px]:text-base sm:text-xl md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r ${isDarkMode ? 'from-white to-[#E50000]' : 'from-black to-[#FF0000]'}`} style={{ fontFamily: '"Nunito", sans-serif', fontWeight: 700 }}>
+            <h1 className="text-sm min-[360px]:text-base sm:text-xl md:text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-black to-[#FF0000]" style={{ fontFamily: '"Nunito", sans-serif', fontWeight: 700 }}>
               Astrofied Journals
             </h1>
           </div>
-          <div className="flex gap-2.5 sm:gap-4 md:gap-6 font-semibold items-center">
-            <button onClick={() => setShowHomeModal(true)} className="hover:opacity-70 transition-opacity flex items-center" aria-label="Home">
-              <span className="hidden md:inline">Home</span>
-              <ChevronsLeft className="md:hidden w-4 h-4 text-[#FF0000]" style={{ strokeWidth: 3 }} />
+          <div className="flex gap-3 sm:gap-4 lg:gap-6 font-semibold items-center">
+            <button
+              onClick={() => setShowHomeModal(true)}
+              className="text-black hover:opacity-70 transition-opacity flex items-center cursor-pointer"
+              aria-label="Return to Homepage"
+              title="Return to Homepage"
+            >
+              <span className="hidden lg:inline">Home</span>
+              <House className="lg:hidden w-4 h-4 sm:w-[18px] sm:h-[18px] text-black" strokeWidth={2.2} />
             </button>
-            <button onClick={handleLogout} className="text-[#A30000] hover:opacity-70 transition-opacity flex items-center" aria-label="Logout">
-              <span className="hidden md:inline">Logout</span>
-              <PowerIcon className="md:hidden w-4 h-4" />
+            <button
+              onClick={handleLogout}
+              className="text-[#A30000] hover:opacity-70 transition-opacity flex items-center cursor-pointer"
+              aria-label="Logout"
+              title="Logout"
+            >
+              <span className="hidden lg:inline">Logout</span>
+              <LogOut className="lg:hidden w-4 h-4 sm:w-[18px] sm:h-[18px] text-[#A30000]" strokeWidth={2.2} />
             </button>
           </div>
         </header>
@@ -424,7 +594,7 @@ const AstrofiedJournals = () => {
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -10, scale: 0.95 }}
                 transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                className="pointer-events-auto flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 bg-[#8B0000]/95 dark:bg-[#7A0000]/95 backdrop-blur-md text-white rounded-full font-mulish shadow-xl shadow-black/30 border border-white/20 whitespace-nowrap"
+                className="pointer-events-auto flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 bg-[#8B0000]/95 backdrop-blur-md text-white rounded-full font-mulish shadow-xl shadow-black/30 border border-white/20 whitespace-nowrap"
               >
                 <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#ffd700] shrink-0" />
                 <span className="text-xs sm:text-[13px] font-semibold tracking-wide font-mulish">
@@ -440,41 +610,41 @@ const AstrofiedJournals = () => {
           {showHomeModal && (
             <motion.div
               key="home-modal"
+              data-lenis-prevent="true"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 backdrop-blur-md px-4 sm:px-6"
+              transition={{ duration: 0.14 }}
+              onClick={() => setShowHomeModal(false)}
+              className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/65 backdrop-blur-md px-4 sm:px-6 touch-none overscroll-none"
             >
               <motion.div
-                initial={{ scale: 0.95, opacity: 0 }}
+                initial={{ scale: 0.94, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.95, opacity: 0 }}
-                transition={{ duration: 0.2, ease: "easeOut" }}
-                className={`w-[90%] max-w-[340px] sm:max-w-[380px] md:max-w-[420px] p-6 sm:p-8 md:p-10 rounded-[24px] sm:rounded-[32px] shadow-2xl text-center border transition-all duration-300 ${isDarkMode
-                  ? 'bg-gradient-to-b from-[#1c1c1c] to-[#121212] text-white border-white/10'
-                  : 'bg-white text-black border-black/5'
-                  }`}
+                exit={{ scale: 0.94, opacity: 0 }}
+                transition={{ duration: 0.16, ease: "easeOut" }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-[78vw] max-w-[270px] sm:w-full sm:max-w-[360px] md:max-w-[400px] p-4 sm:p-7 md:p-8 rounded-[20px] sm:rounded-[28px] shadow-2xl text-center border border-black/10 transition-all bg-[#FCFBF7] sm:bg-white text-black"
               >
-                <div className={`mx-auto mb-5 w-12 h-12 rounded-full flex items-center justify-center ${isDarkMode ? 'bg-[#FF0000]/10 text-[#FF0000]' : 'bg-[#A30000]/10 text-[#A30000]'}`}>
-                  <LogOut className="w-6 h-6" />
+                <div className="mx-auto mb-3 sm:mb-4 w-9 h-9 sm:w-11 sm:h-11 rounded-full flex items-center justify-center bg-[#A30000]/10 text-[#A30000]">
+                  <LogOut className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-                <h3 className="text-xl sm:text-2xl font-bold mb-3 font-['Nunito'] tracking-tight">Are you sure you want to quit?</h3>
-                <p className={`text-xs sm:text-sm mb-6 sm:mb-8 font-mulish leading-relaxed ${isDarkMode ? 'text-white/60' : 'text-black/60'}`}>
+                <h3 className="text-[15px] sm:text-xl font-bold mb-1.5 sm:mb-2.5 font-['Nunito'] tracking-tight text-black leading-snug">
+                  Are you sure you want to quit?
+                </h3>
+                <p className="text-[11px] sm:text-sm mb-4 sm:mb-6 font-mulish leading-relaxed text-black/65 px-1">
                   You will be logged out of your current session and redirected back to the main page.
                 </p>
-                <div className="flex justify-center gap-3 sm:gap-4">
+                <div className="flex justify-center gap-2.5 sm:gap-3">
                   <button
                     onClick={handleQuit}
-                    className="flex-1 py-3 sm:py-3.5 bg-[#A30000] hover:bg-red-700 text-white rounded-xl sm:rounded-2xl font-bold transition-all hover:scale-[1.02] active:scale-[0.98] text-sm sm:text-base shadow-lg shadow-[#A30000]/10"
+                    className="flex-1 py-2 sm:py-3 bg-[#A30000] hover:bg-red-700 text-white rounded-xl sm:rounded-2xl font-bold transition-all hover:scale-[1.02] active:scale-[0.98] text-xs sm:text-sm shadow-md shadow-[#A30000]/15 cursor-pointer"
                   >
                     Yes
                   </button>
                   <button
                     onClick={() => setShowHomeModal(false)}
-                    className={`flex-1 py-3 sm:py-3.5 rounded-xl sm:rounded-2xl font-bold transition-all hover:scale-[1.02] active:scale-[0.98] text-sm sm:text-base border ${isDarkMode
-                      ? 'bg-white/5 hover:bg-white/10 border-white/10 text-white'
-                      : 'bg-black/5 hover:bg-black/10 border-black/5 text-black'
-                      }`}
+                    className="flex-1 py-2 sm:py-3 rounded-xl sm:rounded-2xl font-bold transition-all hover:scale-[1.02] active:scale-[0.98] text-xs sm:text-sm border bg-black/5 hover:bg-black/10 border-black/10 text-black cursor-pointer"
                   >
                     No
                   </button>
@@ -488,7 +658,7 @@ const AstrofiedJournals = () => {
         <main className="max-w-4xl mx-auto px-4 md:px-8 pt-28 pb-8 md:pt-36 md:pb-12">
           {/* Intro Text */}
           <div className="mb-16 max-w-3xl mx-auto">
-            <p className="text-justify text-sm md:text-base leading-relaxed mb-4">
+            <p className="text-justify text-sm md:text-base leading-relaxed mb-4 text-black">
               Welcome to <span className="brand-text">Astrofied</span> Journals! Explore our articles, posts, and in-depth analyses on various topics of astrology. Feel free to download, share, and gain a deeper understanding of astrological concepts. Don't hesitate to contact us if you have any questions or queries.
             </p>
             <p className="text-justify text-[10px] md:text-xs leading-relaxed font-mulish font-normal text-[#3d0000] opacity-60">
@@ -506,13 +676,9 @@ const AstrofiedJournals = () => {
                 placeholder="Search journals by topic or keyword..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className={`w-full py-2 md:py-3 px-5 md:px-6 pr-16 md:pr-20 rounded-[28px] border-[1.5px] md:border-2 outline-none transition-all text-sm md:text-base font-mulish shadow-none
-                  ${isDarkMode
-                    ? 'bg-[#1a1a1a] border-[#f0fe4f]/50 text-white placeholder-white/50 focus:border-[#f0fe4f]'
-                    : 'bg-white border-[#A30000]/50 text-black placeholder-black/50 focus:border-[#A30000]'
-                  }`}
+                className="w-full py-2 md:py-3 px-5 md:px-6 pr-16 md:pr-20 rounded-[28px] border-[1.5px] md:border-2 outline-none transition-all text-sm md:text-base font-mulish shadow-none bg-white border-[#A30000]/50 text-black placeholder-black/50 focus:border-[#A30000]"
               />
-              <div className={`absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2 md:gap-3 ${isDarkMode ? 'text-[#f0fe4f]' : 'text-[#A30000]'}`}>
+              <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2 md:gap-3 text-[#A30000]">
                 {searchQuery && (
                   <>
                     <button
@@ -522,7 +688,7 @@ const AstrofiedJournals = () => {
                     >
                       <X size={18} className="md:w-5 md:h-5" />
                     </button>
-                    <div className={`w-px h-4 md:h-5 ${isDarkMode ? 'bg-[#f0fe4f]/50' : 'bg-[#A30000]/50'}`}></div>
+                    <div className="w-px h-4 md:h-5 bg-[#A30000]/50"></div>
                   </>
                 )}
                 <Search size={18} className="md:w-5 md:h-5" />
@@ -536,7 +702,7 @@ const AstrofiedJournals = () => {
                   initial={{ opacity: 0, height: 0, marginTop: 0 }}
                   animate={{ opacity: 1, height: 'auto', marginTop: 12 }}
                   exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                  className={`text-sm font-mulish font-bold overflow-hidden ${isDarkMode ? 'text-[#f0fe4f]' : 'text-[#A30000]'}`}
+                  className="text-sm font-mulish font-bold overflow-hidden text-[#A30000]"
                 >
                   {filteredJournals.length} {filteredJournals.length === 1 ? 'match' : 'matches'} found
                 </motion.div>
@@ -547,9 +713,9 @@ const AstrofiedJournals = () => {
           {/* Journals List */}
           <div className="flex flex-col gap-12 md:gap-20">
             {loading ? (
-              <div className="text-center py-20 text-lg animate-pulse">Loading journals...</div>
+              <div className="text-center py-20 text-lg animate-pulse text-black">Loading journals...</div>
             ) : filteredJournals.length === 0 ? (
-              <div className="text-center py-20 opacity-80 font-mulish text-base md:text-lg">
+              <div className="text-center py-20 opacity-80 font-mulish text-base md:text-lg text-black">
                 No results found for "{searchQuery}"
               </div>
             ) : (
@@ -559,7 +725,7 @@ const AstrofiedJournals = () => {
                   journal={journal}
                   idx={idx}
                   isLast={idx === filteredJournals.length - 1}
-                  isDarkMode={isDarkMode}
+                  isDarkMode={false}
                   handleDownload={handleDownload}
                   searchQuery={searchQuery}
                 />
@@ -691,6 +857,81 @@ const AstrofiedJournals = () => {
           </motion.div>
         </div>
       </section>
+
+      {/* Google Sign-In Modal for Astrofied Journals */}
+      <AnimatePresence>
+        {showGoogleSignInModal && (
+          <div
+            data-lenis-prevent="true"
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm touch-none overscroll-none"
+            onClick={() => !isSigningIn && setShowGoogleSignInModal(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.12 }}
+              onClick={(e) => e.stopPropagation()}
+              className={`relative w-[min(86vw,340px)] max-sm:aspect-square flex flex-col justify-center sm:aspect-auto sm:w-full sm:max-w-sm sm:block rounded-[28px] sm:rounded-3xl p-6 sm:p-7 border shadow-2xl text-center ${
+                isDarkMode
+                  ? 'bg-[#141416] border-white/15 text-white'
+                  : 'bg-[#FCFBF7] border-[#A30000]/25 text-stone-900'
+              }`}
+            >
+              <button
+                type="button"
+                disabled={isSigningIn}
+                onClick={() => setShowGoogleSignInModal(false)}
+                aria-label="Close sign in"
+                className={`absolute top-4 right-4 w-9 h-9 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-colors ${
+                  isDarkMode
+                    ? 'bg-white/10 hover:bg-white/20 text-white'
+                    : 'bg-black/5 hover:bg-black/10 text-stone-700'
+                }`}
+              >
+                <X className="w-4 h-4" />
+              </button>
+
+              <div className="flex flex-col items-center gap-2.5 sm:gap-2 mb-6 sm:mb-5">
+                <ProtectedCanvasImage src={logo} alt="Astrofied" className="w-12 h-12 sm:w-11 sm:h-11 object-contain" />
+                <h3
+                  className={`inline-block text-[22px] sm:text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r ${
+                    isDarkMode
+                      ? 'from-[#FF0000] to-[#f0fe4f]'
+                      : 'from-black to-[#FF0000]'
+                  }`}
+                  style={{
+                    fontFamily: '"Nunito", sans-serif',
+                    WebkitBackgroundClip: 'text',
+                    WebkitTextFillColor: 'transparent',
+                  }}
+                >
+                  Astrofied Journals
+                </h3>
+                <p className="text-[13px] sm:text-xs opacity-75 font-mulish max-w-[240px] sm:max-w-xs leading-relaxed">
+                  Sign in with your Google account to read and download free Astrofied Journals.
+                </p>
+              </div>
+
+              {signInError && (
+                <div className="mb-4 px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-xs font-semibold">
+                  {signInError}
+                </div>
+              )}
+
+              <div className="flex justify-center min-h-[44px] items-center max-w-full overflow-hidden">
+                {isSigningIn ? (
+                  <span className="text-xs font-bold opacity-80">Signing you in...</span>
+                ) : !gsiReady && !signInError ? (
+                  <span className="text-xs opacity-65 font-mulish">Loading Google Sign-In...</span>
+                ) : (
+                  <div ref={googleBtnRef} className="flex justify-center" />
+                )}
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </>
   );
 };

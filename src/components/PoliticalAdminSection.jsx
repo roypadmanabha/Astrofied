@@ -27,6 +27,7 @@ import {
 } from '../lib/politicalStorage';
 import { politicalCategories } from '../data/politicalAnalysisData';
 import PoliticalRichTextEditor from './PoliticalRichTextEditor';
+import ImageCropModal from './ImageCropModal';
 
 export default function PoliticalAdminSection({ showToast }) {
   const { isDarkMode } = useTheme();
@@ -42,6 +43,7 @@ export default function PoliticalAdminSection({ showToast }) {
 
   // Full-resolution inspector modal state: { src, title, meta, side }
   const [inspectModal, setInspectModal] = useState(null);
+  const [cropState, setCropState] = useState(null); // { src, filename, fileSizeFormatted, side, mimeType }
 
   const predImageInputRef = useRef(null);
   const resImageInputRef = useRef(null);
@@ -138,9 +140,62 @@ export default function PoliticalAdminSection({ showToast }) {
     });
   };
 
-  // Lossless Document File Upload Handler (Zero Quality Drop)
+  // Lossless Document File Upload Handler (Opens responsive cropper first: 3:4, 1:1, 4:5 or original)
+  const uploadPoliticalImageData = async (base64Data, side, filename, fileSizeFormatted, mimeType) => {
+    setUploadingSide(side);
+    const img = new Image();
+    img.onload = async () => {
+      const meta = {
+        name: filename,
+        size: fileSizeFormatted,
+        width: img.naturalWidth,
+        height: img.naturalHeight,
+        type: mimeType || 'image/png',
+      };
+
+      const metaKey = `${currentItem.id}_${side}`;
+      setDocMeta((prev) => ({
+        ...prev,
+        [metaKey]: meta,
+      }));
+
+      try {
+        const res = await fetch('/api/political/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filename,
+            data: base64Data,
+          }),
+        });
+
+        const json = await res.json();
+        if (json.success && json.url) {
+          if (side === 'prediction') {
+            updatePredictionField('image', json.url);
+          } else {
+            updateResultField('image', json.url);
+          }
+          showToast?.(`Uploaded image: ${filename} (${meta.width}×${meta.height}px)`);
+        } else {
+          if (side === 'prediction') updatePredictionField('image', base64Data);
+          else updateResultField('image', base64Data);
+          showToast?.(`Loaded ${filename} directly.`);
+        }
+      } catch {
+        if (side === 'prediction') updatePredictionField('image', base64Data);
+        else updateResultField('image', base64Data);
+        showToast?.(`Loaded ${filename} directly.`);
+      } finally {
+        setUploadingSide(null);
+      }
+    };
+    img.src = base64Data;
+  };
+
   const handleLosslessDocUpload = (e, side) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
@@ -148,75 +203,23 @@ export default function PoliticalAdminSection({ showToast }) {
       return;
     }
 
-    setUploadingSide(side);
-    const fileSizeFormatted = file.size > 1024 * 1024
-      ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
-      : `${Math.round(file.size / 1024)} KB`;
+    const fileSizeFormatted =
+      file.size > 1024 * 1024
+        ? `${(file.size / (1024 * 1024)).toFixed(2)} MB`
+        : `${Math.round(file.size / 1024)} KB`;
 
-    // Read full raw binary as base64 without any canvas downsampling
     const reader = new FileReader();
-    reader.onload = async (event) => {
+    reader.onload = (event) => {
       const base64Data = event.target?.result;
-      if (typeof base64Data !== 'string') {
-        setUploadingSide(null);
-        return;
-      }
-
-      // Check original uncompressed pixel dimensions
-      const img = new Image();
-      img.onload = async () => {
-        const meta = {
-          name: file.name,
-          size: fileSizeFormatted,
-          width: img.naturalWidth,
-          height: img.naturalHeight,
-          type: file.type || 'image/png'
-        };
-
-        const metaKey = `${currentItem.id}_${side}`;
-        setDocMeta(prev => ({
-          ...prev,
-          [metaKey]: meta
-        }));
-
-        // Send full lossless document to /api/political/upload
-        try {
-          const res = await fetch('/api/political/upload', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              filename: file.name,
-              data: base64Data
-            })
-          });
-
-          const json = await res.json();
-          if (json.success && json.url) {
-            if (side === 'prediction') {
-              updatePredictionField('image', json.url);
-            } else {
-              updateResultField('image', json.url);
-            }
-            showToast?.(`Uploaded lossless document: ${file.name} (${meta.width}×${meta.height}px, ${fileSizeFormatted})`);
-          } else {
-            // Local fallback
-            if (side === 'prediction') updatePredictionField('image', base64Data);
-            else updateResultField('image', base64Data);
-            showToast?.(`Loaded ${file.name} directly in 100% quality.`);
-          }
-        } catch {
-          // Fallback to direct raw base64
-          if (side === 'prediction') updatePredictionField('image', base64Data);
-          else updateResultField('image', base64Data);
-          showToast?.(`Loaded ${file.name} in 100% quality.`);
-        } finally {
-          setUploadingSide(null);
-        }
-      };
-
-      img.src = base64Data;
+      if (typeof base64Data !== 'string') return;
+      setCropState({
+        src: base64Data,
+        filename: file.name,
+        fileSizeFormatted,
+        side,
+        mimeType: file.type || 'image/png',
+      });
     };
-
     reader.readAsDataURL(file);
   };
 
@@ -1068,6 +1071,47 @@ export default function PoliticalAdminSection({ showToast }) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <ImageCropModal
+        isOpen={Boolean(cropState)}
+        imageSrc={cropState?.src}
+        fileName={cropState?.filename}
+        mimeType={cropState?.mimeType}
+        initialAspect="3:4"
+        isDarkMode={isDarkMode}
+        allowSkipCrop
+        confirmLabel="Apply Crop & Upload"
+        onConfirm={async ({ croppedDataUrl, fileName }) => {
+          const pending = cropState;
+          setCropState(null);
+          if (!pending) return;
+          const approxBytes = Math.round((croppedDataUrl.length * 3) / 4);
+          const sizeLabel =
+            approxBytes > 1024 * 1024
+              ? `${(approxBytes / (1024 * 1024)).toFixed(2)} MB`
+              : `${Math.round(approxBytes / 1024)} KB`;
+          await uploadPoliticalImageData(
+            croppedDataUrl,
+            pending.side,
+            fileName || pending.filename,
+            sizeLabel,
+            pending.mimeType
+          );
+        }}
+        onSkipCrop={async () => {
+          const pending = cropState;
+          setCropState(null);
+          if (!pending) return;
+          await uploadPoliticalImageData(
+            pending.src,
+            pending.side,
+            pending.filename,
+            pending.fileSizeFormatted,
+            pending.mimeType
+          );
+        }}
+        onCancel={() => setCropState(null)}
+      />
     </div>
   );
 }
