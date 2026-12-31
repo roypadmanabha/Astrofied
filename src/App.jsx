@@ -25,6 +25,7 @@ import Newsfied from './components/Newsfied';
 import ProtectedCanvasImage from './components/ProtectedCanvasImage';
 import { FestiveEmblem, FestiveWordmark } from './components/FestiveBrandLogo';
 import FestiveSantaFlyby from './components/FestiveSantaFlyby';
+import NewYearWishPopup from './components/NewYearWishPopup';
 import { getWhatsAppLink } from './lib/constants';
 
 const LegalModal = lazy(() => import('./components/LegalModal'));
@@ -838,6 +839,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
         />
       </Suspense>
       <FestiveSantaFlyby />
+      <NewYearWishPopup canShow={!isAdminView && !isAcademyView && !exploreRoute} />
       <WhatsAppButton />
       <ContentProtection />
     </div>
