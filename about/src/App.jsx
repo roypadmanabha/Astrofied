@@ -752,7 +752,7 @@ If you have any questions regarding this Privacy Policy or how your data is hand
                   </div>
                   <div className="text-left min-w-0">
                     <h4 className="text-[11px] sm:text-xs font-bold uppercase tracking-wider opacity-60 mb-0.5">Expertise</h4>
-                    <p className="font-semibold text-xs sm:text-sm md:text-base leading-snug">Vedic, KP, Jaimini, Nakshatra Nadi, Bhrigu Nandi Nadi, Parashari, Numerology</p>
+                    <p className="font-semibold text-xs sm:text-sm md:text-base leading-snug">Vedic, KP, Jaimini, Nakshatra Nadi, Bhrigu Nandi Nadi, Numerology, Palmistry</p>
                   </div>
                 </div>
 

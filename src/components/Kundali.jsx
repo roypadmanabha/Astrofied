@@ -6,6 +6,7 @@ import emailjs from '@emailjs/browser';
 import logo from '../assets/logo.webp';
 import ProtectedCanvasImage from './ProtectedCanvasImage';
 import { useTheme } from '../context/ThemeContext';
+import { checkOtpEligibility, recordOtpGeneration } from '../lib/kundaliOtpRateLimiter';
 
 import html2canvas from 'html2canvas';
 
@@ -118,6 +119,10 @@ const Kundali = () => {
 
         setFormData(prev => ({ ...prev, [name]: value }));
 
+        if (name === 'email' && error) {
+            setError(null);
+        }
+
         const fieldErr = validateField(name, value);
         setFieldErrors(prev => ({ ...prev, [name]: fieldErr }));
     };
@@ -208,6 +213,12 @@ const Kundali = () => {
     };
 
     const sendOtp = async (userData, otp) => {
+        const eligibility = checkOtpEligibility(userData.email);
+        if (!eligibility.allowed) {
+            setError(eligibility.message);
+            return false;
+        }
+
         setOtpLoading(true);
         const templateParams = {
             first_name: userData.firstName,
@@ -224,11 +235,14 @@ const Kundali = () => {
                 templateParams,
                 'BS0KCxakf6y8wGFx-'
             );
+            recordOtpGeneration(userData.email);
             setShowOtpModal(true);
             setOtpError('');
+            return true;
         } catch (err) {
             console.error('EmailJS Error:', err);
             setError("Failed to send verification code. Please try again.");
+            return false;
         } finally {
             setOtpLoading(false);
         }
@@ -335,6 +349,7 @@ const Kundali = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setError(null);
 
         // Final validation check
         const errors = {};
@@ -342,6 +357,10 @@ const Kundali = () => {
             const err = validateField(key, formData[key]);
             if (err) errors[key] = err;
         });
+
+        if (!formData.email.trim()) {
+            errors.email = 'Email is required';
+        }
 
         // Mobile 10 digit check
         if (formData.mobile.length !== 10) {
@@ -355,6 +374,13 @@ const Kundali = () => {
 
         if (!formData.lat || !formData.lon) {
             setError("Please select a city from the suggestions.");
+            return;
+        }
+
+        // Enforce per-email OTP generation quota (3 -> 24h -> 2 -> 24h -> 1 -> 7d -> reset)
+        const eligibility = checkOtpEligibility(formData.email);
+        if (!eligibility.allowed) {
+            setError(eligibility.message);
             return;
         }
 
@@ -601,7 +627,11 @@ const Kundali = () => {
                                 </div>
 
                                 {error && (
-                                    <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-red-500 text-[10px] font-bold text-center bg-red-500/5 py-1.5 sm:py-2 rounded-lg">
+                                    <motion.p
+                                        initial={{ opacity: 0, y: -4 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        className="text-red-500 text-[11px] sm:text-xs font-bold text-center bg-red-500/10 border border-red-500/20 px-3 py-2 rounded-xl"
+                                    >
                                         {error}
                                     </motion.p>
                                 )}

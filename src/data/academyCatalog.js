@@ -114,19 +114,19 @@ export const ACADEMY_COURSE_CARDS = [
   {
     id: 'vedic-mastercourse',
     slug: 'enroll-vedic-astrology-mastercourse',
-    title: 'Vedic Astrology Mastercourse (Parashari & Jaimini Vidya)',
-    shortLabel: 'Classical Parashari & Jaimini Predictive Systems',
+    title: 'Vedic Astrology Mastercourse (Classical & Jaimini Vidya)',
+    shortLabel: 'Classical Vedic & Jaimini Predictive Systems',
     isFree: false,
     fee: '₹14,999',
     feeValue: 14999,
-    description: 'Go deeper into the ancient wisdom of Parashari and Jaimini Astrology.',
+    description: 'Go deeper into the ancient wisdom of Vedic and Jaimini Astrology.',
     enrollTagline:
-      'Build rock-solid mastery across classical Parashari chart reading, divisional charts, Vimshottari & Jaimini Dashas, Chara Karakas, Arudhas, and Rashi Drishti.',
+      'Build rock-solid mastery across classical Vedic chart reading, divisional charts, Vimshottari & Jaimini Dashas, Chara Karakas, Arudhas, and Rashi Drishti.',
     level: 'In-depth Learning',
     duration: '12h+ Content',
     format: 'Live Google Meet',
     medium: 'Bengali, Hindi & English',
-    themeBadge: 'Parashari & Jaimini',
+    themeBadge: 'Vedic & Jaimini',
     accentLight: '#A30000',
     accentDark: '#f0fe4f',
     highlights: [
@@ -135,7 +135,7 @@ export const ACADEMY_COURSE_CARDS = [
       'Guided horoscope decoding on real-life case studies'
     ],
     image: vedicMasterImg,
-    alt: 'Vedic Astrology Mastercourse (Parashari & Jaimini Vidya)',
+    alt: 'Vedic Astrology Mastercourse (Classical & Jaimini Vidya)',
     ctaLabel: 'Enroll Now'
   },
   {
@@ -177,7 +177,7 @@ export const ACADEMY_COURSE_CARDS = [
     isFeaturedWide: true,
     description: 'Explore the mystical dimensions of Astrology, Occult Science and Spiritual Practices.',
     enrollTagline:
-      'Our flagship comprehensive training uniting Parashari, KP, Jaimini, Bhrigu Nandi Nadi, Nakshatra Nadi, Numerology, Prashna, and disciplined spiritual & remedial sciences.',
+      'Our flagship comprehensive training uniting Vedic, KP, Jaimini, Bhrigu Nandi Nadi, Nakshatra Nadi, Numerology, Prashna, and disciplined spiritual & remedial sciences.',
     level: 'Advanced Level',
     duration: '15h+ Content',
     format: 'Live Google Meet',
@@ -186,7 +186,7 @@ export const ACADEMY_COURSE_CARDS = [
     accentLight: '#A30000',
     accentDark: '#f0fe4f',
     highlights: [
-      'Integrated multi-system synthesis across Parashari, KP, Jaimini & Nadi',
+      'Integrated multi-system synthesis across Vedic, KP, Jaimini & Nadi',
       'Advanced karmic, occult, Prashna & remedial chart methodology',
       'Direct mentorship & flagship Astrofied Academy Certification'
     ],

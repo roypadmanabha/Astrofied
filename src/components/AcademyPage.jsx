@@ -12,7 +12,7 @@ import { ACADEMY_COURSE_CARDS, getAcademyCourseCoverStyle } from '../data/academ
 import facultyPortraitImg from '../assets/Astrologer Prasanta Chakraborty.png';
 
 const FACULTY_DISCIPLINES = [
-  'Parashari Vedic',
+  'Vedic Astrology',
   'KP Astrology',
   'Jaimini Sutras',
   'Bhrigu Nandi Nadi',
@@ -442,7 +442,7 @@ export default function AcademyPage() {
                   isDarkMode ? 'border-[#f0fe4f]' : 'border-[#A30000]'
                 }`}
               >
-                A dedicated and research-oriented Vedic Astrology practitioner, educator and researcher with extensive knowledge of multiple traditional and contemporary astrological systems. Specialised in the systematic study, interpretation and practical application of Vedic (Parashari) Astrology, KP Astrology, Jaimini Astrology, Bhrigu Nandi Nadi, Nakshatra Nadi and Numerology.
+                A dedicated and research-oriented Vedic Astrology practitioner, educator and researcher with extensive knowledge of multiple traditional and contemporary astrological systems. Specialised in the systematic study, interpretation and practical application of Vedic Astrology, KP Astrology, Jaimini Astrology, Bhrigu Nandi Nadi, Nakshatra Nadi and Numerology.
               </p>
 
               <p>

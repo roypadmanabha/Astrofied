@@ -12,7 +12,7 @@ export const ACADEMY_STATS = [
 
 export const ACADEMY_CATEGORIES = [
   { id: 'all', label: 'All Disciplines' },
-  { id: 'vedic', label: 'Vedic (Parashari)' },
+  { id: 'vedic', label: 'Vedic Astrology' },
   { id: 'kp', label: 'KP Astrology (Cuspal)' },
   { id: 'bnn', label: 'BNN (Nadi System)' },
   { id: 'nakshatra', label: 'Nakshatra & Medical' },
@@ -22,7 +22,7 @@ export const ACADEMY_CATEGORIES = [
 export const ACADEMY_COURSES = [
   {
     id: 'vedic-mastery',
-    title: 'Vedic Astrology: Parashari Foundation to Advanced Predictive Mastery',
+    title: 'Vedic Astrology: Foundation to Advanced Predictive Mastery',
     category: 'vedic',
     categoryLabel: 'Vedic Astrology',
     badge: 'MOST POPULAR',
@@ -31,7 +31,7 @@ export const ACADEMY_COURSES = [
     sessions: '24 Live Interactive Classes (48 Hours)',
     schedule: 'Every Sat & Sun • 7:30 PM - 9:30 PM IST',
     languages: ['Bengali', 'Hindi', 'English Terminology'],
-    shortDescription: 'Master the timeless Parashari system with complete mathematical clarity, planetary dignity, house combinations, and dasha-transit event timing.',
+    shortDescription: 'Master the timeless Vedic system with complete mathematical clarity, planetary dignity, house combinations, and dasha-transit event timing.',
     overview: 'This flagship masterclass takes you from the foundational grammar of Vedic astrology to sophisticated predictive artistry. Designed by Shri Prasanta Chakraborty, the course removes myths and superstition, replacing them with systematic logic, astronomical precision, and reproducible predictive rules.',
     outcomes: [
       'Decode any Janma Kundali confidently within 10 minutes of inspection',
@@ -493,7 +493,7 @@ export const ACADEMY_REVIEWS = [
     course: 'KP Astrology Specialist',
     rating: 5,
     date: 'Batch 2026',
-    comment: 'I was always confused between Parashari and KP until I joined Sir’s KP class. The Sub-Lord rules are crystal clear. His Horary technique gave me 100% correct results in a real-life medical query. Highly recommended for serious learners.'
+    comment: 'I was always confused between Vedic and KP until I joined Sir’s KP class. The Sub-Lord rules are crystal clear. His Horary technique gave me 100% correct results in a real-life medical query. Highly recommended for serious learners.'
   },
   {
     name: 'Rajat Roy',

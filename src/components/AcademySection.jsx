@@ -137,7 +137,7 @@ export default function AcademySection() {
                   Learn Authentic Astrology, from Basics to Mastery.
                 </p>
                 <p>
-                  <span className="brand-text">Astrofied</span> Academy is built for sincere learners who want to understand Jyotish beyond guesswork. Through structured live sessions on Vedic Parashari, KP System, Nadi, and Nakshatra principles, we teach you how to read real birth charts, decode Dasha timelines, and interpret planetary yogas with clarity, discipline, and confidence.
+                  <span className="brand-text">Astrofied</span> Academy is built for sincere learners who want to understand Jyotish beyond guesswork. Through structured live sessions on Vedic, KP System, Nadi, and Nakshatra principles, we teach you how to read real birth charts, decode Dasha timelines, and interpret planetary yogas with clarity, discipline, and confidence.
                 </p>
               </div>
 
